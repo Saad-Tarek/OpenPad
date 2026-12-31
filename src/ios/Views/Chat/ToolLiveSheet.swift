@@ -1267,7 +1267,7 @@ struct ToolLiveSheet: View {
                 // out to the step pill's trailing column (under the
                 // elapsed-duration "5s" text) so it lives next to where the
                 // user is already scanning timing info.
-                Text("Minis Computer")
+                Text("OpenPad Computer")
                     .font(.system(size: 15, weight: .semibold))
 
                 Spacer()
@@ -2958,18 +2958,18 @@ struct ToolLiveSheet: View {
 
     private var toolTitle: String {
         switch block.kind {
-        case .shellTool: return "Minis is using Shell"
-        case .fileReadTool: return "Minis is reading File"
-        case .fileWriteTool: return "Minis is using Editor"
-        case .fileEditTool: return "Minis is editing File"
-        case .browserTool: return "Minis is using Browser"
-        case .readImageTool: return "Minis is reading Image"
-        case .memoryTool: return "Minis is using Memory"
-        case .delegateTool: return "Minis is using an Agent"
-        case .userAskTool: return "Minis is asking you"
-        case .info: return "Minis"
-        case .text: return "Minis"
-        case .thinking: return "Minis"
+        case .shellTool: return "OpenPad is using Shell"
+        case .fileReadTool: return "OpenPad is reading File"
+        case .fileWriteTool: return "OpenPad is using Editor"
+        case .fileEditTool: return "OpenPad is editing File"
+        case .browserTool: return "OpenPad is using Browser"
+        case .readImageTool: return "OpenPad is reading Image"
+        case .memoryTool: return "OpenPad is using Memory"
+        case .delegateTool: return "OpenPad is using an Agent"
+        case .userAskTool: return "OpenPad is asking you"
+        case .info: return "OpenPad"
+        case .text: return "OpenPad"
+        case .thinking: return "OpenPad"
         }
     }
 

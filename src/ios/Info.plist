@@ -4,9 +4,11 @@
 <dict>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
-		<string>com.openminis.app.liveactivity-refresh</string>
-		<string>com.openminis.app.continued.*</string>
+		<string>com.ipadagent.app.liveactivity-refresh</string>
+		<string>com.ipadagent.app.continued.*</string>
 	</array>
+	<key>CFBundleDisplayName</key>
+	<string>OpenPad</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
@@ -23,7 +25,7 @@
 		</dict>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>Minis Backup</string>
+			<string>OpenPad Backup</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
@@ -175,7 +177,7 @@
 		</dict>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>Minis Share</string>
+			<string>OpenPad Share</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>minis</string>
@@ -195,36 +197,30 @@
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
 	<key>NFCReaderUsageDescription</key>
-	<string>Minis uses NFC so the AI agent can read and write NFC tags on your behalf.</string>
+	<string>OpenPad uses NFC so the AI agent can read and write NFC tags on your behalf.</string>
 	<key>NSAlarmKitUsageDescription</key>
-	<string>Minis uses AlarmKit so the AI agent can set alarms and timers on your behalf.</string>
+	<string>OpenPad uses AlarmKit so the AI agent can set alarms and timers on your behalf.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>
 		<true/>
 	</dict>
 	<key>NSAppleMusicUsageDescription</key>
-	<string>Minis uses media library access so the AI agent can search your music library and control playback on your behalf.</string>
+	<string>OpenPad uses media library access so the AI agent can search your music library and control playback on your behalf.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Minis uses Bluetooth so the AI agent can scan for, connect to, and communicate with nearby BLE devices on your behalf.</string>
+	<string>OpenPad uses Bluetooth so the AI agent can scan for, connect to, and communicate with nearby BLE devices on your behalf.</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>
-	<string>Minis uses Bluetooth so the AI agent can scan for, connect to, and communicate with nearby BLE devices on your behalf.</string>
+	<string>OpenPad uses Bluetooth so the AI agent can scan for, connect to, and communicate with nearby BLE devices on your behalf.</string>
 	<key>NSBonjourServices</key>
-	<!-- The only Bonjour types iOS lets Minis browse or advertise (minis-bonjour).
-	     Grouped by category; categories and descriptions shown by
-	     `minis-bonjour types` live in PeerBridgeRules.typeCatalog. -->
 	<array>
-		<!-- Remote control and Apple device pairing (minis-bonjour since FEAT-261018-12) -->
 		<string>_ictrl._tcp</string>
 		<string>_remotepairing-pairable-host._tcp</string>
 		<string>_remotepairing._tcp</string>
 		<string>_remoted._tcp</string>
-		<!-- Smart home -->
 		<string>_hap._tcp</string>
 		<string>_matter._tcp</string>
 		<string>_matterc._udp</string>
 		<string>_hue._tcp</string>
-		<!-- Media -->
 		<string>_airplay._tcp</string>
 		<string>_googlecast._tcp</string>
 		<string>_raop._tcp</string>
@@ -232,18 +228,15 @@
 		<string>_daap._tcp</string>
 		<string>_dpap._tcp</string>
 		<string>_companion-link._tcp</string>
-		<!-- Printing and scanning -->
 		<string>_ipp._tcp</string>
 		<string>_ipps._tcp</string>
 		<string>_printer._tcp</string>
 		<string>_uscan._tcp</string>
 		<string>_scanner._tcp</string>
-		<!-- File sharing -->
 		<string>_smb._tcp</string>
 		<string>_afpovertcp._tcp</string>
 		<string>_nfs._tcp</string>
 		<string>_webdav._tcp</string>
-		<!-- General -->
 		<string>_http._tcp</string>
 		<string>_https._tcp</string>
 		<string>_ssh._tcp</string>
@@ -251,37 +244,37 @@
 		<string>_workstation._tcp</string>
 	</array>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>Minis uses calendar access so the AI agent can query your schedule, check availability, and create events on your behalf.</string>
+	<string>OpenPad uses calendar access so the AI agent can query your schedule, check availability, and create events on your behalf.</string>
 	<key>NSCalendarsUsageDescription</key>
-	<string>Minis uses calendar access so the AI agent can query your schedule, check availability, and create events on your behalf.</string>
+	<string>OpenPad uses calendar access so the AI agent can query your schedule, check availability, and create events on your behalf.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Minis needs camera access to take photos for AI conversations.</string>
+	<string>OpenPad needs camera access to take photos for AI conversations.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Minis uses Face ID to protect locked chat sessions so only you can view their contents.</string>
+	<string>OpenPad uses Face ID to protect locked chat sessions so only you can view their contents.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Minis uses HealthKit access so the AI agent can read your health data such as steps, heart rate, sleep, and workouts on your behalf.</string>
+	<string>OpenPad uses HealthKit access so the AI agent can read your health data such as steps, heart rate, sleep, and workouts on your behalf.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>Minis uses HealthKit write access so the AI agent can log health data such as steps, weight, and water intake on your behalf.</string>
+	<string>OpenPad uses HealthKit write access so the AI agent can log health data such as steps, weight, and water intake on your behalf.</string>
 	<key>NSHomeKitUsageDescription</key>
-	<string>Minis uses HomeKit access so the AI agent can query and control your smart home accessories on your behalf.</string>
+	<string>OpenPad uses HomeKit access so the AI agent can query and control your smart home accessories on your behalf.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Minis uses local network access for the debug server and to let the AI agent communicate with locally-hosted services.</string>
+	<string>OpenPad uses local network access for the debug server and to let the AI agent communicate with locally-hosted services.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Allow Minis to use your location while tasks run in the background, such as scheduled tasks that need your current location, like a weather reminder. Your location is sent only to the AI provider you've chosen.</string>
+	<string>Allow OpenPad to use your location while tasks run in the background, such as scheduled tasks that need your current location, like a weather reminder. Your location is sent only to the AI provider you've chosen.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Minis uses your location when a task needs it, such as checking the weather, finding places nearby, or planning a route. Your location is sent only to the AI provider you've chosen for that conversation.</string>
+	<string>OpenPad uses your location when a task needs it, such as checking the weather, finding places nearby, or planning a route. Your location is sent only to the AI provider you've chosen for that conversation.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Minis needs microphone access for voice-to-text input in chat.</string>
+	<string>OpenPad needs microphone access for voice-to-text input in chat.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Minis needs permission to save videos and images to your photo library.</string>
+	<string>OpenPad needs permission to save videos and images to your photo library.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Minis needs photo library access to attach images to AI conversations.</string>
+	<string>OpenPad needs photo library access to attach images to AI conversations.</string>
 	<key>NSRemindersFullAccessUsageDescription</key>
-	<string>Minis uses reminders access so the AI agent can query and create reminders on your behalf.</string>
+	<string>OpenPad uses reminders access so the AI agent can query and create reminders on your behalf.</string>
 	<key>NSRemindersUsageDescription</key>
-	<string>Minis uses reminders access so the AI agent can query and create reminders on your behalf.</string>
+	<string>OpenPad uses reminders access so the AI agent can query and create reminders on your behalf.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Minis uses speech recognition to convert your voice into text messages.</string>
+	<string>OpenPad uses speech recognition to convert your voice into text messages.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>NSSupportsLiveActivitiesFrequentUpdates</key>
@@ -302,7 +295,7 @@
 				<string>public.archive</string>
 			</array>
 			<key>UTTypeDescription</key>
-			<string>Minis Backup</string>
+			<string>OpenPad Backup</string>
 			<key>UTTypeIdentifier</key>
 			<string>com.openminis.app.minisbak</string>
 			<key>UTTypeTagSpecification</key>

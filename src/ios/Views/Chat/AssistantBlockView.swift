@@ -710,8 +710,12 @@ struct ToolGroupRowView: View {
     /// `estimateItemHeight`), with no first-measure correction.
     static let rowHeight: CGFloat = 28
 
-    private var title: String { AppLocalized("Ran \(toolCount) tools") }
-    private var failedText: String { AppLocalized("\(failedCount) failed") }
+    /// Plain words, no tool or failure counts: the agent often fixes a failed
+    /// step itself. Opening the row still shows every step and its result.
+    private var title: String {
+        guard let durationText else { return AppLocalized("See the steps") }
+        return AppLocalized("Worked for \(durationText)")
+    }
     private var cancelledText: String { AppLocalized("\(cancelledCount) cancelled") }
     private var durationText: String? { duration.map(Self.durationText) }
 
@@ -727,8 +731,6 @@ struct ToolGroupRowView: View {
 
     private var accessibilityText: String {
         var parts = [title]
-        if let durationText { parts.append(durationText) }
-        if failedCount > 0 { parts.append(failedText) }
         if cancelledCount > 0 { parts.append(cancelledText) }
         return parts.joined(separator: ", ")
     }
@@ -739,15 +741,7 @@ struct ToolGroupRowView: View {
                 Image(systemName: "chevron.right")
                     .font(.system(size: 10, weight: .semibold))
                     .rotationEffect(.degrees(isExpanded ? 90 : 0))
-                Text(title)
-                if let durationText {
-                    Text(verbatim: "·")
-                    Text(verbatim: durationText).monospacedDigit()
-                }
-                if failedCount > 0 {
-                    Text(verbatim: "·")
-                    Text(failedText).foregroundStyle(.red)
-                }
+                Text(title).monospacedDigit()
                 if cancelledCount > 0 {
                     Text(verbatim: "·")
                     Text(cancelledText)

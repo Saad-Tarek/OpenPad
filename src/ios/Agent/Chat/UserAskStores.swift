@@ -38,7 +38,7 @@ enum UserAskCardModel {
         switch r.status {
         case .answered: return AppLocalized("Selected: \(a)")
         case .other: return AppLocalized("Answered: \(a)")
-        case .delegated: return AppLocalized("Left to Minis")
+        case .delegated: return AppLocalized("Left to OpenPad")
         case .approved: return AppLocalized("Allowed once")
         case .denied: return AppLocalized("Cancelled")
         // [T-user-ask-no-policy] Nothing was applied, approved or cancelled.

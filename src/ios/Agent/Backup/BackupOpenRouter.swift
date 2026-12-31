@@ -123,7 +123,7 @@ struct HandoffPackageUnsupportedView: View {
                     .foregroundStyle(.secondary)
                 Text("Can't Open This File")
                     .font(.title3.weight(.semibold))
-                Text("This file was sent with Handoff, which this version of Minis doesn't support yet. Nothing was imported. To restore a backup, open a backup file instead.")
+                Text("This file was sent with Handoff, which this version of OpenPad doesn't support yet. Nothing was imported. To restore a backup, open a backup file instead.")
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)

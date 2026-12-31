@@ -28,6 +28,7 @@ static NSString *const AOJITEnabledDefaultsKey = @"aojitEnabled";
 #include "ish/kernel/calls.h"
 #include "ish/kernel/fs.h"
 #include "ish/fs/fake.h"
+#include "ish/fs/netblock.h"
 #include "ish/fs/tty.h"
 #include "ish/fs/dev.h"
 #include "ish/fs/devices.h"
@@ -3879,6 +3880,28 @@ static const char **xnet_c_strings(NSArray<NSString *> *list, NSMutableArray *ke
 
 + (void)xnetSetEnabled:(BOOL)enabled {
     ish_xnet_set_enabled(enabled);
+}
+
++ (NSInteger)netblockSetNames:(NSArray<NSString *> *)names addresses:(NSArray<NSString *> *)addresses {
+    // ish_netblock_set copies the strings before it returns.
+    const char **n = calloc(names.count + 1, sizeof(char *));
+    const char **a = calloc(addresses.count + 1, sizeof(char *));
+    for (NSUInteger i = 0; i < names.count; i++) n[i] = names[i].UTF8String;
+    for (NSUInteger i = 0; i < addresses.count; i++) a[i] = addresses[i].UTF8String;
+    int kept = ish_netblock_set(n, names.count, a, addresses.count);
+    free(n);
+    free(a);
+    return kept;
+}
+
++ (uint64_t)netblockRefused {
+    return ish_netblock_refused(NULL, 0);
+}
+
++ (NSString *)netblockLastRefused {
+    char last[256] = "";
+    ish_netblock_refused(last, sizeof(last));
+    return last[0] ? @(last) : @"that site";
 }
 
 + (BOOL)xnetEnabled {

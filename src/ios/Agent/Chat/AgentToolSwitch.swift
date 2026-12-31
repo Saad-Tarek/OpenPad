@@ -34,6 +34,8 @@ enum AgentToolSwitch: String, CaseIterable {
     /// [T-user-ask] Default ON. Exposure also needs an interactive run
     /// (AIChatViewModel.computeUserAskExposure).
     case userAsk = "agent.tools.userAsk.enabled"
+    /// OpenPad: see and use other apps. Default OFF: the owner turns it on.
+    case screenControl = "agent.tools.screenControl.enabled"
 
     var key: String { rawValue }
 
@@ -59,6 +61,7 @@ enum AgentToolSwitch: String, CaseIterable {
         case .browser: return true
         case .agents: return true
         case .userAsk: return UserAskSettings.defaultEnabled
+        case .screenControl: return false
         }
     }
 
@@ -79,6 +82,7 @@ enum AgentToolSwitch: String, CaseIterable {
         case "browser_use": return .browser
         case SubAgentDefinition.toolName: return .agents
         case UserAskTool.name: return .userAsk
+        case ScreenControlTool.name: return .screenControl
         default: return nil
         }
     }

@@ -1200,7 +1200,7 @@ class FileBrowserViewModel: ObservableObject {
         // the link, and the mount points themselves cannot be deleted here.
         let action = FileBrowserDeletePolicy.action(linuxPath: logicalLinux, isSymlink: item.isSymlink)
         if action == .refuseMountPoint {
-            errorMessage = String(format: String(localized: "\"%@\" is a folder Minis mounts here, so it can't be deleted from the file browser. Nothing was deleted. To remove an external folder, use Settings › Mount External Folders."), item.name)
+            errorMessage = String(format: String(localized: "\"%@\" is a folder OpenPad mounts here, so it can't be deleted from the file browser. Nothing was deleted. To remove an external folder, use Settings › Mount External Folders."), item.name)
             showError = true
             return
         }

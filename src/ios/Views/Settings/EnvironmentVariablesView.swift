@@ -694,7 +694,7 @@ private struct EnvVarExportSheet: View {
         case .template:
             return AppLocalized("Names and notes only, no values. Nothing secret leaves the device.", comment: "Env var export mode footer")
         case .base64:
-            return AppLocalized("Every value base64-encoded, so line breaks and spaces survive a move to another Minis. Encoded, not encrypted.", comment: "Env var export mode footer")
+            return AppLocalized("Every value base64-encoded, so line breaks and spaces survive a move to another OpenPad. Encoded, not encrypted.", comment: "Env var export mode footer")
         case .plain:
             return AppLocalized("Simple values as plain text for docker, dotenv or source; values with spaces, line breaks or symbols stay base64-encoded.", comment: "Env var export mode footer")
         }

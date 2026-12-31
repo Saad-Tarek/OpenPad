@@ -579,7 +579,7 @@ private enum SleepAssertion {
             var id = IOPMAssertionID(0)
             let rc = IOPMAssertionCreateWithName(kIOPMAssertPreventUserIdleSystemSleep as CFString,
                                                  IOPMAssertionLevel(kIOPMAssertionLevelOn),
-                                                 "Minis is running a task" as CFString, &id)
+                                                 "OpenPad is running a task" as CFString, &id)
             if rc == kIOReturnSuccess { assertionID = id }
             logger.info("[KeepAlive] no-idle-sleep assertion on (\(reason)) rc=\(rc)")
         } else if reasons.isEmpty, assertionID != 0 {

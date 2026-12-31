@@ -100,6 +100,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         Task { @MainActor in
             QuickActionRouter.registerShortcutItems()
         }
+        #if !targetEnvironment(simulator)
+        ScreenControl.prepareAtLaunch()
+        #endif
         logger.info("didFinishLaunching (scene-based; shortcut routing happens in SceneDelegate)")
         // In a scene-based SwiftUI app, `launchOptions[.shortcutItem]`
         // is NOT populated for cold-launch shortcuts — the item is

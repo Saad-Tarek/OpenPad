@@ -363,7 +363,7 @@ struct SettingsSheet: View {
                         AboutView()
                     } label: {
                         Label {
-                            Text("About Minis")
+                            Text("About OpenPad")
                         } icon: {
                             Image(systemName: "info")
                                 .font(.system(size: 9))
@@ -634,7 +634,7 @@ struct SettingsSheet: View {
         components.scheme = "mailto"
         components.path = "dev@openminis.app"
         components.queryItems = [
-            URLQueryItem(name: "subject", value: "Minis Feedback"),
+            URLQueryItem(name: "subject", value: "OpenPad Feedback"),
             URLQueryItem(name: "body", value: body),
         ]
         return components.url
@@ -662,7 +662,7 @@ struct SettingsSheet: View {
         |-------|-------|
         | Platform | iOS |
         | OS Version | iOS \(iosVersion) |
-        | Minis Version | \(appVersion) (build \(build)) |
+        | OpenPad Version | \(appVersion) (build \(build)) |
         | Device Model | \(device) |
 
         ## 🔁 Steps to Reproduce

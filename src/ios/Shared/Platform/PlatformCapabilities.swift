@@ -82,7 +82,7 @@ enum PlatformPrompt {
     /// The first line of a helper (sub-agent) run's preamble
     /// (`HelperRunner.helperIdentitySection`): the environment, not an identity.
     static func helperEnvironment(_ p: PlatformCapabilities = .current) -> String {
-        "You are running as a helper (sub-agent) inside an app called Minis, \(p.environment). This is the calling environment, not your identity — keep your own model identity unchanged."
+        "You are running as a helper (sub-agent) inside an app called OpenPad, \(p.environment). This is the calling environment, not your identity — keep your own model identity unchanged."
     }
 
     /// The `/var/minis/mounts/` line of the shared-directory list.
@@ -114,8 +114,8 @@ enum PlatformPrompt {
             s += "apple-homekit controls HomeKit smart home devices. Use progressive disclosure: list (compact overview) → search --query/--type/--room (filter) → get --name (full detail with characteristics). set --name --characteristic --value to control devices. scenes lists scenes, trigger --name executes one.\n"
         }
         if p.lists("alarm") {
-            s += "apple-alarm sets alarms and timers via AlarmKit (iOS 26+). Alarms can only be viewed in the Minis home screen (alarm icon in the top-right toolbar) or by opening minis://views/alarm. "
-                + "After setting an alarm, tell the user it is visible on the Minis home screen and they can tap the alarm icon or open minis://views/alarm to manage it.\n"
+            s += "apple-alarm sets alarms and timers via AlarmKit (iOS 26+). Alarms can only be viewed in the OpenPad home screen (alarm icon in the top-right toolbar) or by opening minis://views/alarm. "
+                + "After setting an alarm, tell the user it is visible on the OpenPad home screen and they can tap the alarm icon or open minis://views/alarm to manage it.\n"
         }
         if p.lists("vision") {
             s += "apple-vision provides image analysis via the Vision framework. Subcommands: ocr (text recognition, --lang, --level fast/accurate), barcode (QR/barcode detection), classify (image classification), detect (rectangle detection), faces (face detection), analyze (combined ocr+classify+barcode+faces), "

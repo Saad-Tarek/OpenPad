@@ -438,7 +438,7 @@ struct AppearanceSettingsView: View {
             } header: {
                 Text("Context")
             } footer: {
-                Text("When a chat nears its model's context limit, compact older messages into a summary and send without asking. Off by default: Minis asks first. The \"Compact & Enable Auto-Compact\" button turns this on.")
+                Text("When a chat nears its model's context limit, compact older messages into a summary and send without asking. Off by default: OpenPad asks first. The \"Compact & Enable Auto-Compact\" button turns this on.")
             }
 
             Section {
@@ -678,7 +678,7 @@ struct LanguagePickerView: View {
             } footer: {
                 Text("Override the display language for this app. \"System\" follows your device language.")
                 #if os(macOS)
-                Text("Minis uses the new language the next time it starts.")
+                Text("OpenPad uses the new language the next time it starts.")
                 #endif
             }
         }

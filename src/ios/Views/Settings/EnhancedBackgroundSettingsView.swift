@@ -38,7 +38,7 @@ struct EnhancedBackgroundSettingsView: View {
                     Toggle("Prefer Continued Background Processing (iOS 26+)", isOn: $keepAlive.continuedProcessingPreferred)
                         .focusHighlight(shouldFocus("continuedProcessingPreferred", current: keepAlive.continuedProcessingPreferred))
                 } footer: {
-                    Text("Shows a Minis task status on screen so the task keeps processing in the background.")
+                    Text("Shows a OpenPad task status on screen so the task keeps processing in the background.")
                 }
             }
 
@@ -56,7 +56,7 @@ struct EnhancedBackgroundSettingsView: View {
                     // leg the app suspends ~30s after backgrounding and the
                     // Live Activity freezes; the location heartbeat is what
                     // keeps it refreshing.
-                    Text("Show agent task progress on the Lock Screen and in the Dynamic Island. Turning this off also removes the currently displayed Live Activity. Tip: allow Minis to use your location so the Live Activity keeps refreshing while the app stays in the background — without it, updates pause about 30 seconds after you leave the app.")
+                    Text("Show agent task progress on the Lock Screen and in the Dynamic Island. Turning this off also removes the currently displayed Live Activity. Tip: allow OpenPad to use your location so the Live Activity keeps refreshing while the app stays in the background — without it, updates pause about 30 seconds after you leave the app.")
                 }
             }
 
@@ -167,7 +167,7 @@ struct EnhancedBackgroundSettingsView: View {
                 // Gating that session on this switch would be one condition,
                 // but the switch is off by default, so it would silently stop
                 // the Live Activity refresh for every user who never touched it.
-                Text("Adds a location request every few seconds while a task runs in the background. It does not decide whether Minis uses location to stay alive: with Enhanced Background Execution on and location access allowed, Minis keeps a coarse background location session while a task runs (you see the location arrow), whatever this switch says. To stop that, set Location to Never for Minis in iPhone Settings. Location is used only as a heartbeat; it is not tracked or stored.")
+                Text("Adds a location request every few seconds while a task runs in the background. It does not decide whether OpenPad uses location to stay alive: with Enhanced Background Execution on and location access allowed, OpenPad keeps a coarse background location session while a task runs (you see the location arrow), whatever this switch says. To stop that, set Location to Never for OpenPad in iPhone Settings. Location is used only as a heartbeat; it is not tracked or stored.")
             }
 
             Section {

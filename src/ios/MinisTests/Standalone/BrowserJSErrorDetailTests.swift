@@ -164,8 +164,8 @@ check("no 'JavaScript error: \\(error.localizedDescription)' left in the manager
       !manager.contains("\"JavaScript error: \\(error.localizedDescription)\""))
 check("no hand-rolled WKJavaScriptExceptionMessage extraction left in the manager",
       !manager.contains("userInfo[\"WKJavaScriptExceptionMessage\"]"))
-check("manager uses the formatter at all 7 JS catch sites",
-      manager.components(separatedBy: "return .error(BrowserJSErrorFormatter.message(error))").count - 1 == 7)
+check("manager uses the formatter at all 8 JS catch sites",
+      manager.components(separatedBy: "return .error(BrowserJSErrorFormatter.message(error))").count - 1 == 8)
 check("debug RPC uses it at both sites",
       debug.components(separatedBy: "message: BrowserJSErrorFormatter.message(error))").count - 1 == 2
       && !debug.contains("\"JavaScript error: \\(error.localizedDescription)\""))

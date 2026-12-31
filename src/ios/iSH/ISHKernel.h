@@ -301,6 +301,11 @@ typedef NSString * _Nullable (^ISHPathReverseHandler)(NSString *hostPath);
 /// bound to), in order; scope suffixes ("%en0") removed.
 + (NSArray<NSString *> *)xnetGuestResolvers;
 + (void)xnetSetEnabled:(BOOL)enabled;
+/// The owner's block list for the shell (deps/ish fs/netblock.h): replaces the whole list. Returns how many entries were kept.
++ (NSInteger)netblockSetNames:(NSArray<NSString *> *)names addresses:(NSArray<NSString *> *)addresses;
+/// Connections and sends refused since launch, and the site or address of the latest one.
++ (uint64_t)netblockRefused;
++ (NSString *)netblockLastRefused;
 + (BOOL)xnetEnabled;
 /// ish_xnet_stats as numbers (booleans as 0/1). No addresses, no secrets.
 + (NSDictionary<NSString *, NSNumber *> *)xnetStats;

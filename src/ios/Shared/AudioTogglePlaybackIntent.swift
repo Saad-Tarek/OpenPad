@@ -35,7 +35,7 @@ enum AudioTogglePlaybackBridge {
 @available(macOS, unavailable)  // Live Activities do not exist on macOS (PLATFORM_DIFFS M-21).
 struct AudioTogglePlaybackIntent: LiveActivityIntent {
     static var title: LocalizedStringResource = "Mute or Unmute Narration"
-    static var description = IntentDescription("Mutes or unmutes Minis read-aloud from the Live Activity, like the speaker button in the app.")
+    static var description = IntentDescription("Mutes or unmutes OpenPad read-aloud from the Live Activity, like the speaker button in the app.")
     /// Never bring the app to the foreground — the whole point is to control
     /// playback from the Lock Screen / Dynamic Island in place.
     static var openAppWhenRun = false

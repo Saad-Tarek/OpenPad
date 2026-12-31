@@ -31,6 +31,24 @@ final class BrowserUseManager: NSObject, ObservableObject {
 
     private(set) var webView: WKWebView
     private var navigationContinuation: CheckedContinuation<Void, Error>?
+
+    // The lock (BrowserPolicy): a page may not send a form the owner has not approved.
+    /// An approved click may send until then; redirects that follow it belong to it.
+    private var sendAllowedUntil = Date.distantPast
+    /// An agent action that could press something is under way, or just ended.
+    private var pressing = 0
+    private var lastPress = Date.distantPast
+    private var blockedSend = Date.distantPast
+    private static let pressingActions: Set<BrowserAction> = [.navigate, .click, .type, .executeJS, .hover, .scroll, .scrollAndCollect, .attachFile]
+
+    /// A form send that neither the owner approved nor their own finger caused.
+    fileprivate func refusesSend() -> Bool {
+        // A tab nobody is looking at has no finger on it: whatever sends from there is the agent or the page.
+        guard Date() >= sendAllowedUntil,
+              pressing > 0 || Date().timeIntervalSince(lastPress) < 5 || HeadlessUIGate.isHeadless(webView) else { return false }
+        blockedSend = Date()
+        return true
+    }
     @Published private(set) var currentProfile: UserAgentProfile = .mobileSafari
 
     /// Called when a page requests a new window (target="_blank" / window.open).
@@ -553,7 +571,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
         let printController = UIPrintInteractionController.shared
         let printInfo = UIPrintInfo.printInfo()
         printInfo.outputType = .general
-        printInfo.jobName = pageTitle.isEmpty ? "Minis" : pageTitle
+        printInfo.jobName = pageTitle.isEmpty ? "OpenPad" : pageTitle
         printController.printInfo = printInfo
         printController.printFormatter = webView.viewPrintFormatter()
         printController.present(animated: true) { _, completed, error in
@@ -575,6 +593,27 @@ final class BrowserUseManager: NSObject, ObservableObject {
     ]
 
     func execute(action input: BrowserActionInput) async throws -> BrowserActionResult {
+        let started = Date()
+        let presses = Self.pressingActions.contains(input.action)
+        if presses { pressing += 1 }
+        defer { if presses { (pressing, lastPress) = (pressing - 1, Date()) } }
+        if input.action == .getCookies {
+            let cookies = BrowserPolicy.Target(cookiesFor: webView.url?.host ?? "this page")
+            guard input.approvedDigest == cookies.digest else { return .needsApproval(cookies) }
+        }
+        var result = try await executeUnlocked(action: input)
+        if let url = webView.url, ["http", "https"].contains(url.scheme?.lowercased() ?? "") {
+            // Asking the owner about a form, or giving the site a file, keeps it closed to the shell until the app restarts.
+            // Typing alone does not: a search typed on a site should not close it for good.
+            let form = input.action == .attachFile || result.pendingApproval != nil || input.approvedDigest != nil
+            BrowserBlockList.shared.opened(url.host, form: form)
+            if let action = result.pendingApproval?.actionHost { BrowserBlockList.shared.opened(action, form: true) }
+        }
+        if blockedSend >= started { result.text += BrowserPolicy.blockedSendNote }
+        return result
+    }
+
+    private func executeUnlocked(action input: BrowserActionInput) async throws -> BrowserActionResult {
         let mgrStart = CFAbsoluteTimeGetCurrent()
         logger.info("[MgrTiming] enter action=\(input.action.rawValue)")
         // Backup + re-inject cookies (throttled to once per 60s) so login
@@ -588,7 +627,9 @@ final class BrowserUseManager: NSObject, ObservableObject {
         case .screenshot:
             return try await screenshot(fullPage: input.fullPage ?? false) // already produces a screenshot
         case .click:
-            result = try await click(selector: input.selector, x: input.coordinateX, y: input.coordinateY)
+            result = try await click(selector: input.selector, x: input.coordinateX, y: input.coordinateY,
+                                     isFinal: input.isFinal ?? false, approvedDigest: input.approvedDigest)
+            if result.pendingApproval != nil { return result }
         case .type:
             result = try await type(selector: input.selector, text: input.text)
         case .getText:
@@ -630,6 +671,8 @@ final class BrowserUseManager: NSObject, ObservableObject {
             return await setCookies(input.cookies)
         case .waitForDomStable:
             return try await waitForDomStable(timeout: input.timeout)
+        case .attachFile:
+            return try await attachFile(input.file, selector: input.selector, approvedDigest: input.approvedDigest)
         }
 
         let actionMs = Int((CFAbsoluteTimeGetCurrent() - mgrStart) * 1000)
@@ -1315,16 +1358,38 @@ final class BrowserUseManager: NSObject, ObservableObject {
 
     // MARK: - Click
 
-    private func click(selector: String?, x: Int?, y: Int?) async throws -> BrowserActionResult {
-        let js: String
+    private func click(selector: String?, x: Int?, y: Int?, isFinal: Bool, approvedDigest: String?) async throws -> BrowserActionResult {
+        let find: BrowserLockJS.Find
         if let selector {
-            js = BrowserUseJS.click(selector: selector)
+            find = .selector(selector)
         } else if let x, let y {
-            js = BrowserUseJS.clickCoordinate(x: x, y: y)
+            find = .point(x: x, y: y)
         } else {
             return .error("click requires 'selector' or 'coordinate_x'/'coordinate_y'")
         }
-        return try await evaluateAndReturn(js)
+        // The app reads the button itself: what it is called, whether it sends a form, and what the form holds.
+        let raw: Any?
+        do {
+            raw = try await evaluateJavaScriptBounded(BrowserLockJS.inspect(find), timeout: Self.readActionTimeout)
+        } catch is JSEvalTimeout {
+            return .error("The page did not answer, so nothing was clicked.")
+        } catch {
+            return .error(BrowserJSErrorFormatter.message(error))
+        }
+        guard let json = (raw as? String)?.data(using: .utf8).flatMap({ try? JSONSerialization.jsonObject(with: $0) }) as? [String: Any] else {
+            return .error("The button could not be checked, so nothing was clicked.")
+        }
+        if let error = json["error"] as? String { return .error(error) }
+        guard let target = (json["lock"] as? [String: Any]).flatMap(BrowserPolicy.Target.init(json:)) else {
+            return .error("The button could not be checked, so nothing was clicked.")
+        }
+        let local = webView.url?.scheme?.lowercased() == "minis"
+        if !local, BrowserPolicy.needsApproval(target, isFinal: isFinal) {
+            guard approvedDigest == target.digest else { return .needsApproval(target) }
+            sendAllowedUntil = Date().addingTimeInterval(20)
+        }
+        // The click script checks again, in the same step, that the button and its form are still what was read.
+        return try await evaluateAndReturn(BrowserLockJS.click(find, digest: target.digest))
     }
 
     // MARK: - Type
@@ -1753,6 +1818,9 @@ final class BrowserUseManager: NSObject, ObservableObject {
     private func executeJS(script: String?) async throws -> BrowserActionResult {
         guard let script, !script.isEmpty else {
             return .error("execute_js requires 'script'")
+        }
+        if let problem = BrowserPolicy.scriptProblem(script, localPage: webView.url?.scheme?.lowercased() == "minis") {
+            return .error(problem)
         }
         // Use callAsyncJavaScript so `await` and top-level `return` work natively.
         // Unlike evaluateJavaScript, callAsyncJavaScript:
@@ -2293,6 +2361,16 @@ final class BrowserUseManager: NSObject, ObservableObject {
 
     // MARK: - JS Evaluation Helper
 
+    /// Puts one of the owner's files into a page's file field. The page can read the whole file at once and may
+    /// send it without a button, so the owner approves each file, for this field on this site.
+    private func attachFile(_ file: (name: String, data: Data)?, selector: String?, approvedDigest: String?) async throws -> BrowserActionResult {
+        guard let file else { return .error(BrowserPolicy.attachOnlyInChat) }
+        guard let selector, !selector.isEmpty else { return .error("attach_file needs the selector of the file field.") }
+        let target = BrowserPolicy.Target(attaching: file.name, bytes: file.data.count, to: webView.url?.host ?? "this page", field: selector)
+        guard approvedDigest == target.digest else { return .needsApproval(target) }
+        return try await evaluateAndReturn(BrowserLockJS.attach(selector: selector, name: file.name, data: file.data))
+    }
+
     private func evaluateAndReturn(_ js: String) async throws -> BrowserActionResult {
         do {
             // [T-browser-executejs-unbounded-ios] GH#234 follow-up. Bound the
@@ -2686,6 +2764,11 @@ extension BrowserUseManager: WKNavigationDelegate {
         decisionHandler: @escaping (WKNavigationActionPolicy, WKWebpagePreferences) -> Void
     ) {
         let allowedSchemes: Set<String> = ["http", "https", "about", "blob", "minis"]
+        // The shell may not reach a site the browser is on (BrowserBlockList). Redirect hops pass here too.
+        if navigationAction.targetFrame?.isMainFrame != false, let url = navigationAction.request.url,
+           ["http", "https"].contains(url.scheme?.lowercased() ?? "") {
+            BrowserBlockList.shared.opened(url.host)
+        }
 
         // <a download> anchors (including blob: URLs) mark the action as a
         // download — route it through WKDownload instead of navigating.
@@ -2710,6 +2793,23 @@ extension BrowserUseManager: WKNavigationDelegate {
                     cont.resume(throwing: URLError(.unsupportedURL, userInfo: [
                         NSLocalizedDescriptionKey: "Blocked navigation to \(scheme):// — only http(s) and minis:// are allowed in the browser."
                     ]))
+                }
+            }
+            return
+        }
+
+        // The lock's backstop: whatever a script or a missed button did, a form is not sent to a website
+        // unless the owner approved the click behind it. Their own taps in the visible browser pass.
+        if BrowserPolicy.isSend(method: navigationAction.request.httpMethod),
+           ["http", "https"].contains(navigationAction.request.url?.scheme?.lowercased() ?? ""),
+           MainActor.assumeIsolated({ self.refusesSend() }) {
+            decisionHandler(.cancel, preferences)
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.isLoading = false
+                if let cont = self.navigationContinuation {
+                    self.navigationContinuation = nil
+                    cont.resume(throwing: URLError(.cancelled, userInfo: [NSLocalizedDescriptionKey: "A form send was blocked: the owner had not approved it."]))
                 }
             }
             return

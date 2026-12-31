@@ -213,7 +213,7 @@ int calendar_store_serialized(NSString *tool, NSString *action, int stdout_fd,
     if (![lock lockBeforeDate:[NSDate dateWithTimeIntervalSinceNow:kStoreLockWait]]) {
         NSLog(@"NativeOffloads: %@ %@ gave up after %.0fs waiting for another calendar command", tool, action, kStoreLockWait);
         NSString *msg = [NSString stringWithFormat:
-            @"Another calendar or reminders command has been running for over %.0f seconds. Run calendar commands one at a time and try again; if this repeats, restart Minis.", kStoreLockWait];
+            @"Another calendar or reminders command has been running for over %.0f seconds. Run calendar commands one at a time and try again; if this repeats, restart OpenPad.", kStoreLockWait];
         noff_emit_json(stdout_fd, noff_json_error(tool, action, @"busy", msg), compact, quiet);
         return NOFF_EXIT_NOT_AVAILABLE;
     }
@@ -404,7 +404,7 @@ static BOOL requestCalendarAccess(NSString **outError) {
         NSString *reason = authError.localizedDescription ?: @"Calendar access not granted";
         *outError = [NSString stringWithFormat:
             @"%@. To grant access, open Settings > Privacy & Security > Calendars "
-             "and enable Minis.", reason];
+             "and enable OpenPad.", reason];
     }
     return granted;
 }
@@ -439,7 +439,7 @@ static BOOL requestRemindersAccess(NSString **outError) {
         NSString *reason = authError.localizedDescription ?: @"Reminders access not granted";
         *outError = [NSString stringWithFormat:
             @"%@. To grant access, open Settings > Privacy & Security > Reminders "
-             "and enable Minis.", reason];
+             "and enable OpenPad.", reason];
     }
     return granted;
 }
@@ -1513,7 +1513,7 @@ static BOOL reminders_location_auth(NSString **errMsg) {
     if (errMsg) {
         *errMsg = @"Location access is required for location-based reminders. "
                    "To grant access, open Settings > Privacy & Security > "
-                   "Location Services and enable Minis. "
+                   "Location Services and enable OpenPad. "
                    "Time-based reminders (--due) work without location access.";
     }
     return NO;

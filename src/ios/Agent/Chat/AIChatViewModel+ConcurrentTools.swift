@@ -495,6 +495,7 @@ extension AIChatViewModel {
         switch dispatchName {
         case "shell_execute":
             let (command, timeout, delay) = parseToolInput(from: argsJson)
+            let refusedBefore = BrowserBlockList.shared.refusedSoFar()
 
             if command.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 ctLogger.warning("[ToolArgsProbe] shell_execute called with empty command — argsJson=<<<\(argsJson)>>>")
@@ -761,6 +762,7 @@ extension AIChatViewModel {
                 ctLogger.info("[EnvVarRedact] shell_execute: masked \(redactHits) env-var value(s) in tool result")
             }
             toolOutput = redactedOut
+            toolOutput += BrowserBlockList.shared.note(since: refusedBefore)
             // [T-netmount-p2] A shell command only sees an errno; say which
             // network disk failed and why (design §9-3).
             if let hint = Self.networkMountShellHint(toolOutput) {
@@ -838,7 +840,7 @@ extension AIChatViewModel {
             var browserResult: BrowserActionResult
             if let input = BrowserActionInput.parse(from: argsJson) {
                 do {
-                    browserResult = try await browserTabPool.execute(action: input, owner: sessionId)
+                    browserResult = try await executeBrowserLocked(input, toolUseId: tu.id, msgIdx: msgIdx, blockIdx: blockIdx)
                 } catch {
                     browserResult = .error(error.localizedDescription)
                 }
@@ -1160,6 +1162,22 @@ extension AIChatViewModel {
                                                              msgIdx: msgIdx, blockIdx: blockIdx)
                 toolOutput = helperResult.output
                 toolSuccess = helperResult.success
+            }
+
+        case ScreenControlTool.name:
+            let control = await executeScreenControl(args: toolArgs, toolUseId: tu.id, msgIdx: msgIdx, blockIdx: blockIdx)
+            toolOutput = control.output
+            toolSuccess = control.success
+            if let jpeg = control.jpeg {
+                let inference = Self.browserUseInferenceImage(jpeg)
+                toolImageData = inference.data
+                toolImageMimeType = inference.mimeType
+            }
+            // An approval turned this block into the card, which shows its own answer.
+            if msgIdx < messages.count, blockIdx < messages[msgIdx].blocks.count {
+                if case .userAskTool = messages[msgIdx].blocks[blockIdx].kind {} else {
+                    messages[msgIdx].blocks[blockIdx].content = toolOutput
+                }
             }
 
         default:
@@ -1533,7 +1551,7 @@ extension AIChatViewModel {
     /// nothing exists there.
     nonisolated static func readImageFailureText(pathArg: String, resolved: Bool, fileSize: Int?) -> String {
         guard resolved else {
-            return "Error: '\(pathArg)' is not a readable Minis path. Use a path under /var/minis/ (e.g. /var/minis/workspace/chart.png) or a minis:// URL."
+            return "Error: '\(pathArg)' is not a readable OpenPad path. Use a path under /var/minis/ (e.g. /var/minis/workspace/chart.png) or a minis:// URL."
         }
         guard let size = fileSize else {
             return "Error: No file at '\(pathArg)'. If a command in this same turn creates it, read it in the next turn after that command has finished."

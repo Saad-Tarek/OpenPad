@@ -133,7 +133,7 @@ enum CrashDiagnostics {
         guard let newest = LoggingManager.shared.logFiles().filter({ $0.type == "crash" }).max(by: { $0.date < $1.date }),
               let report = try? String(contentsOf: newest.url, encoding: .utf8) else { return nil }
         let info = Bundle.main.infoDictionary
-        var text = "Minis crash summary\nApp \(info?["CFBundleShortVersionString"] ?? "?") (\(info?["CFBundleVersion"] ?? "?"))"
+        var text = "OpenPad crash summary\nApp \(info?["CFBundleShortVersionString"] ?? "?") (\(info?["CFBundleVersion"] ?? "?"))"
             + "\nSystem \(DeviceInfo.systemName) \(DeviceInfo.systemVersion)\nReport \(newest.name)\n\n"
         text += crashSummaryLines(report).joined(separator: "\n")
         #if os(iOS)
@@ -193,7 +193,7 @@ enum CrashDiagnostics {
             sources.append(.init(kind: .log, path: "logs/\(log.name)") { CrashDiagnosticsExport.tail(of: log.url) })
         }
         let info = Bundle.main.infoDictionary
-        let header = "Minis crash diagnostics\nApp \(info?["CFBundleShortVersionString"] ?? "?") (\(info?["CFBundleVersion"] ?? "?"))"
+        let header = "OpenPad crash diagnostics\nApp \(info?["CFBundleShortVersionString"] ?? "?") (\(info?["CFBundleVersion"] ?? "?"))"
             + "\nSystem \(DeviceInfo.systemName) \(DeviceInfo.systemVersion)\nExported \(stamp)"
         try CrashDiagnosticsExport.writeBundle(sources, into: folder, header: header)
         let zip = base.appendingPathComponent("\(folder.lastPathComponent).zip")

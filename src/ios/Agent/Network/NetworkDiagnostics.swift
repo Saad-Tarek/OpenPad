@@ -24,7 +24,7 @@ enum NetworkDiagnostics {
         let at: Date
 
         var text: String {
-            var lines = ["Minis network diagnose \(ISO8601DateFormatter().string(from: at))"]
+            var lines = ["OpenPad network diagnose \(ISO8601DateFormatter().string(from: at))"]
             for i in items {
                 let mark = ["pass": "OK  ", "fail": "FAIL", "warn": "WARN", "skip": "SKIP"][i.status] ?? i.status
                 lines.append("\(mark) \(i.name)\(i.ms > 0 ? " (\(i.ms) ms)" : ""): \(i.detail)")

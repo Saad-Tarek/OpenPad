@@ -676,7 +676,7 @@ final class XunfeiVoiceProvider: VoiceProvider {
             return "\(head). " + AppLocalized("The licence has expired. Renew it in the iFlytek console.",
                                               comment: "iFlytek dictation error 11203")
         case .appBug:
-            return "\(head). " + AppLocalized("This is a problem in Minis, not in your settings. Please report it.",
+            return "\(head). " + AppLocalized("This is a problem in OpenPad, not in your settings. Please report it.",
                                               comment: "iFlytek dictation error caused by the app (10114, 10165, 10200, 10160, 10161, 10163)")
         case .engineLicense:
             return "\(head). " + AppLocalized("The engine licence is insufficient. Open a ticket in the iFlytek console.",
@@ -1247,7 +1247,7 @@ final class OpenRouterVoiceProvider: VoiceProvider {
     override func applyVoiceAuth(_ request: inout URLRequest) {
         super.applyVoiceAuth(&request)
         request.setValue("https://github.com/OpenMinis/OpenMinis", forHTTPHeaderField: "HTTP-Referer")
-        request.setValue("Minis App", forHTTPHeaderField: "X-Title")
+        request.setValue("OpenPad App", forHTTPHeaderField: "X-Title")
     }
 
     // MARK: - TTS

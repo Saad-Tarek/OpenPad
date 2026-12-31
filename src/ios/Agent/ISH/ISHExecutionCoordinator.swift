@@ -23,7 +23,7 @@ enum ISHCoordinatorError: Error, LocalizedError {
         case .noSession: return "No session ID provided"
         case .disabledByDiagnostics:
             return "The shell runtime is turned off by a diagnostics switch (Settings > Logs > Crash Diagnostics > "
-                + "Do Not Start the Shell Runtime). Shell commands are unavailable until the user turns it off and restarts Minis."
+                + "Do Not Start the Shell Runtime). Shell commands are unavailable until the user turns it off and restarts OpenPad."
         }
     }
 }
@@ -514,7 +514,7 @@ actor ISHExecutionCoordinator {
                     continuation.resume(returning: ISHCommandResult(output: notice, exitCode: -1))
                     return
                 }
-                let notice = "[Stopped by user. The command did not exit within \(Int(Self.stopAbandonGrace))s of the stop signal - it is probably blocked in file I/O (for example an iCloud folder waiting to sync) - so Minis stopped waiting for it.]"
+                let notice = "[Stopped by user. The command did not exit within \(Int(Self.stopAbandonGrace))s of the stop signal - it is probably blocked in file I/O (for example an iCloud folder waiting to sync) - so OpenPad stopped waiting for it.]"
                 let output = outputEndingWith(notice, emptyNotice: notice)
                 logger.warning("[ShellStop] abandoned pid=\(pid) sid=\(sessionId.prefix(8)) — no exit \(Self.stopAbandonGrace)s after stop")
                 continuation.resume(returning: ISHCommandResult(output: output, exitCode: -1))

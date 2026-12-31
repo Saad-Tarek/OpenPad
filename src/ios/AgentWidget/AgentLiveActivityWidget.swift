@@ -18,7 +18,7 @@ struct AgentLiveActivityWidget: Widget {
                     HStack(spacing: 3) {
                         Image(systemName: "sparkles")
                             .font(.caption2)
-                        Text(context.state.soulName.isEmpty ? "Minis" : context.state.soulName)
+                        Text(context.state.soulName.isEmpty ? "OpenPad" : context.state.soulName)
                             .font(.caption.bold())
                     }
                     .padding(.horizontal, 6)
@@ -255,7 +255,7 @@ struct AgentLockScreenView: View {
                 HStack(spacing: 3) {
                     Image(systemName: "sparkles")
                         .font(.caption2)
-                    Text(state.soulName.isEmpty ? "Minis" : state.soulName)
+                    Text(state.soulName.isEmpty ? "OpenPad" : state.soulName)
                         .font(.caption.bold())
                 }
                 .padding(.horizontal, 6)
@@ -615,7 +615,7 @@ struct StaleNotice: View {
             Image(systemName: "exclamationmark.arrow.triangle.2.circlepath")
                 .font(.caption2)
             Text(String(localized: "live_activity.stale",
-                        defaultValue: "May be out of date. Open Minis to check.",
+                        defaultValue: "May be out of date. Open OpenPad to check.",
                         comment: "Live Activity: shown when the running task's card has not been updated for a while because the app was suspended in the background."))
                 .font(.caption2)
                 .lineLimit(1)

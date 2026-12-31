@@ -882,9 +882,9 @@ struct StorageManagementView: View {
                 Text("Overview")
             } footer: {
                 #if os(macOS)
-                Text("Total is the space Minis's data takes up on this Mac. \"Other\" covers everything not itemized above, so the categories always add up to the total.")
+                Text("Total is the space OpenPad's data takes up on this Mac. \"Other\" covers everything not itemized above, so the categories always add up to the total.")
                 #else
-                Text("Total is the app's full container size and should match the figure iOS Settings shows for Minis. \"Other\" covers everything not itemized above, so the categories always add up to the total.")
+                Text("Total is the app's full container size and should match the figure iOS Settings shows for OpenPad. \"Other\" covers everything not itemized above, so the categories always add up to the total.")
                 #endif
             }
 
@@ -1340,7 +1340,7 @@ struct SessionStorageDetailView: View {
 
     var body: some View {
         SettingsList {
-            Section("Minis Files") {
+            Section("OpenPad Files") {
                 if currentMinisSize > 0 {
                     #if os(macOS)
                     // Until the file browser is on the Mac (SETTINGS_PARITY #14a).

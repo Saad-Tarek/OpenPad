@@ -125,6 +125,21 @@ enum BrowserUseJS {
             var el = document.querySelector('\(jsQuote(selector))');
             if (!el) return JSON.stringify({error: 'Element not found: \(jsQuote(selector))'});
             el.focus();
+            if (el.tagName === 'SELECT') {
+                // A dropdown: choose the option whose words or value match.
+                var want = '\(jsQuote(text))'.trim().toLowerCase(), pick = -1;
+                for (var oi = 0; oi < el.options.length && pick < 0; oi++) {
+                    if (el.options[oi].text.trim().toLowerCase() === want || el.options[oi].value.toLowerCase() === want) pick = oi;
+                }
+                for (var oj = 0; oj < el.options.length && pick < 0 && want; oj++) {
+                    if (el.options[oj].text.toLowerCase().indexOf(want) >= 0) pick = oj;
+                }
+                if (pick < 0) return JSON.stringify({error: 'No option matches. The options are: ' + Array.prototype.map.call(el.options, function(o) { return o.text.trim(); }).filter(Boolean).join(' | ')});
+                el.selectedIndex = pick;
+                el.dispatchEvent(new Event('input', {bubbles: true}));
+                el.dispatchEvent(new Event('change', {bubbles: true}));
+                return JSON.stringify({selected: el.options[pick].text.trim(), selector: '\(jsQuote(selector))'});
+            }
             if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
                 // Use native setter to bypass React/Vue controlled input guards
                 var nativeSetter = Object.getOwnPropertyDescriptor(
@@ -134,6 +149,12 @@ enum BrowserUseJS {
                     nativeSetter.set.call(el, '\(jsQuote(text))');
                 } else {
                     el.value = '\(jsQuote(text))';
+                }
+                // Date, time and number fields take one exact form and silently stay empty otherwise.
+                var kind = (el.getAttribute('type') || '').toLowerCase();
+                var forms = {date: 'yyyy-mm-dd (2027-01-31)', month: 'yyyy-mm (2027-01)', week: 'yyyy-Www (2027-W05)', time: 'hh:mm (14:30)', 'datetime-local': 'yyyy-mm-ddThh:mm (2027-01-31T14:30)', number: 'digits only (1500.5)', range: 'digits only', color: '#rrggbb'};
+                if (el.tagName === 'INPUT' && forms[kind] && el.value === '' && '\(jsQuote(text))' !== '') {
+                    return JSON.stringify({error: 'The field did not take this text. A field of type ' + kind + ' needs the form ' + forms[kind] + '. Use the type action again with that form.'});
                 }
             } else {
                 el.innerText = '\(jsQuote(text))';

@@ -129,7 +129,7 @@ struct ISHTerminalView: View {
         }
         .animation(.spring(response: 0.3), value: copiedToast)
         .background(Color.black)
-        .navigationTitle("Minis Shell")
+        .navigationTitle("OpenPad Shell")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if showCloseButton {

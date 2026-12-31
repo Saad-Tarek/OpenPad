@@ -114,7 +114,7 @@ enum AppLifecycle {
             #else
             if newValue, displaySleepActivity == nil {
                 displaySleepActivity = ProcessInfo.processInfo.beginActivity(
-                    options: [.idleDisplaySleepDisabled, .userInitiated], reason: "Minis keeps the screen on")
+                    options: [.idleDisplaySleepDisabled, .userInitiated], reason: "OpenPad keeps the screen on")
             } else if !newValue, let activity = displaySleepActivity {
                 ProcessInfo.processInfo.endActivity(activity)
                 displaySleepActivity = nil
@@ -173,7 +173,7 @@ enum AppLifecycle {
         #if os(iOS)
         UIApplication.shared.beginBackgroundTask(withName: name, expirationHandler: expirationHandler)
         #else
-        BackgroundTaskIdentifier.begin(name ?? "Minis background task")
+        BackgroundTaskIdentifier.begin(name ?? "OpenPad background task")
         #endif
     }
 

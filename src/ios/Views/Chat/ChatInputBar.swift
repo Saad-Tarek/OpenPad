@@ -2564,8 +2564,11 @@ struct PastableTextView: UIViewRepresentable {
                 lastSyncLogState = seen
                 hintLog.info("[sync] \(seen)")
             }
-            guard let hint = parent.contextUsageHint,
-                  hint.generation != contextHintGeneration else { return }
+            guard let hint = parent.contextUsageHint else {
+                retireTransientHint(in: textView)
+                return
+            }
+            guard hint.generation != contextHintGeneration else { return }
             contextHintGeneration = hint.generation
             hintLog.info("[sync] new gen\(hint.generation) → debounce 0.4s (textEmpty=\(textView.text.isEmpty))")
             // Claim the label NOW, before the debounce: from this instant a
@@ -2589,6 +2592,26 @@ struct PastableTextView: UIViewRepresentable {
             }
             contextHintDebounce = work
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4, execute: work)
+        }
+
+        /// The parent has nothing to show any more (say, after compaction made
+        /// room): drop the old figure instead of leaving it up until typing.
+        private func retireTransientHint(in textView: UITextView) {
+            guard hasUnconsumedTransientHint else { return }
+            contextHintDebounce?.cancel()
+            contextHintDebounce = nil
+            stopHintCarousel()
+            transientPageIndex = 0
+            hasUnconsumedTransientHint = false
+            transientHint = nil
+            transientHintApplied = false
+            hasProtectedFirstFocus = false
+            isTransientHintOnLabel = false
+            placeholderPoolIndex = 0
+            guard let label = textView.viewWithTag(999) as? UILabel else { return }
+            if let font = textView.font { label.font = font }
+            label.accessibilityLabel = nil
+            label.text = placeholderPool[0]
         }
 
         private func showTransientHint(_ hint: ContextUsageHint, in textView: UITextView) {

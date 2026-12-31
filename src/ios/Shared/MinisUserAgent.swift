@@ -25,7 +25,7 @@ enum MinisUserAgent {
         let osVersion = DeviceInfo.systemVersion      // e.g. "26.5"
         let model = DeviceInfo.model                    // "iPhone" / "iPad" / "Mac"
         let os = DeviceInfo.isNativeMac ? "macOS" : "iOS"
-        let ua = "Minis/\(version) (\(os) \(osVersion); \(model))"
+        let ua = "OpenPad/\(version) (\(os) \(osVersion); \(model))"
         cached = ua
         return ua
     }

@@ -104,7 +104,7 @@ enum MinisManual {
     static func writeRefusal(path: String) -> String? {
         let p = (path as NSString).standardizingPath
         guard p == linuxDir || p.hasPrefix(linuxDir + "/") else { return nil }
-        return "Error: \(path) is inside the read-only Minis manual (\(linuxDir)) and cannot be modified. "
+        return "Error: \(path) is inside the read-only OpenPad manual (\(linuxDir)) and cannot be modified. "
             + "Write your own files to /var/minis/workspace/ or /var/minis/shared/ instead."
     }
 

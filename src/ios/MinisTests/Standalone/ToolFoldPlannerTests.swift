@@ -506,10 +506,12 @@ let row: String = {
           let end = blockView.range(of: "\n}\n", range: r.upperBound..<blockView.endIndex) else { return "" }
     return String(blockView[r.lowerBound..<end.lowerBound])
 }()
-check("the row shows the total time after the title, in the capsule's format",
-      row.contains("Text(verbatim: durationText).monospacedDigit()")
+check("the row says how long the work took, in the capsule's format",
+      row.contains("AppLocalized(\"Worked for \\(durationText)\")")
       && row.contains("if dur < 1 { return String(format: \"%.1fs\", dur) }")
-      && row.contains("if let durationText { parts.append(durationText) }"))
+      && row.contains("Text(title).monospacedDigit()"))
+check("without a recorded time the row still offers the steps",
+      row.contains("guard let durationText else { return AppLocalized(\"See the steps\") }"))
 check("the setting is read with a default of ON [PAR-261022-04]",
       plannerSrc.contains("static let defaultValue = true")
       && plannerSrc.contains("(UserDefaults.standard.object(forKey: settingsKey) as? Bool) ?? defaultValue")
@@ -539,9 +541,9 @@ for k in keys {
 }
 check("the switch description never says 'default'",
       !keys[2].lowercased().contains("default"))
-check("the group row uses the localized strings",
-      blockView.contains("AppLocalized(\"Ran \\(toolCount) tools\")")
-      && blockView.contains("AppLocalized(\"\\(failedCount) failed\")")
+check("the group row shows no tool or failure counts, and still opens the steps",
+      !row.contains("AppLocalized(\"Ran ") && !row.contains("failedCount)")
+      && row.contains("post(name: .toolGroupToggled, object: firstBlockId)")
       && blockView.contains("AppLocalized(\"\\(cancelledCount) cancelled\")"))
 
 print(failures == 0 ? "\n✅ ALL PASSED" : "\n❌ \(failures) FAILED")

@@ -30,7 +30,7 @@
 static NSString *const TOOL_NAME = @"minis-scheduled";
 
 static NSString *const HELP_TEXT =
-    @"minis-scheduled - Schedule prompts to run later in Minis (saved across app restarts)\n"
+    @"minis-scheduled - Schedule prompts to run later in OpenPad (saved across app restarts)\n"
      "\n"
      "USAGE:\n"
      "  minis-scheduled list\n"
@@ -78,7 +78,7 @@ static NSString *const HELP_TEXT =
      "another chat, a new chat, a rerun, a helper). Check it; if it is not what the user asked for,\n"
      "`delete --id` and create again with the right --target.\n"
      "\n"
-     "IMPORTANT: tasks are saved. If Minis is killed, the next launch restores them; a run missed\n"
+     "IMPORTANT: tasks are saved. If OpenPad is killed, the next launch restores them; a run missed\n"
      "while the app was not running runs once then (a calendar time missed by more than 30 minutes\n"
      "is skipped), and a run that was in progress when the app stopped is not repeated. Nothing runs\n"
      "while the app is not running: the reminder notification registered at creation says the task\n"

@@ -1,3 +1,63 @@
+# OpenPad
+
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+
+**An AI agent that lives on your iPad and asks before it sends anything.**
+
+OpenPad is a fork of [OpenMinis](https://github.com/OpenMinis/OpenMinis). Everything that makes
+the agent run on the device (the Linux shell, the browser, the chat, the skills) is their work.
+OpenPad adds a way for the agent to work in other apps, and locks so the owner approves what
+goes out.
+
+Status: works on the author's iPad Pro (iPadOS 27). It is not on the App Store or TestFlight yet,
+so today you build it yourself with Xcode. It is early software: read "Limits" before trusting it.
+
+## What OpenPad adds
+
+| | |
+|---|---|
+| **Screen control from one app** | The agent can look at the screen, tap and type in other apps. Pairing is done inside the app with a six-digit code; no Mac is needed after the app is installed. Works upright and sideways. |
+| **Approval cards** | Before the agent presses a button that sends, buys, changes or deletes, the owner sees a card with the answers that were filled in, and taps Allow or Cancel. Only a tap inside the app counts. |
+| **Attach a file with approval** | Giving a file to a website has its own card that names the file and its size. |
+| **The shell cannot go behind the card** | While the browser is working on a site, the Linux shell and the video tool cannot connect to that site, by address or by name. A site where a card was shown stays closed to the shell until the app restarts. |
+| **Battery health** | The agent can read the battery's real capacity and cycle count. |
+| **Plain words** | Technical words in the screens were replaced with everyday ones. |
+
+## Limits
+
+- The locks stop shortcuts, not deliberate tricks. A program that hides where it is going (an
+  outside relay, a tunnel) can still get past the shell block. Do not leave it alone with real
+  applications or payments.
+- The shell block covers every chat at once, and it can get in the way: for example a download
+  from a site the browser has just opened is refused. Restarting the app clears it.
+- If network routing is switched on in Settings, the routed path is not covered yet.
+- Screen control reads words on the screen. Buttons that are only a picture are not understood yet.
+- Screen control needs Developer Mode on the iPad and uses Apple's developer services. A build
+  with it is unlikely to pass App Store review.
+
+## Building
+
+Follow [BUILDING.md](BUILDING.md). The Apple team is left empty in the Xcode project: choose your own
+team in Signing & Capabilities for every target, and change the bundle identifier `com.ipadagent.app`
+(and the matching app group and iCloud names) to ones you own. Two third-party
+parts carry our changes as patches:
+
+- `deps/idevice-patch/` is applied by `deps/build_idevice.sh`.
+- `deps/ish-patch/` is applied by hand; see its README.
+
+## Licence and credits
+
+OpenPad is licensed under GPL-3.0, like OpenMinis. `deps/idevice-patch/` comes from
+[iphone-use-app](https://github.com/EliotAndres/iphone-use-app) and is AGPL-3.0. Thanks to
+OpenMinis, [iSH](https://github.com/ish-app/ish), [idevice](https://github.com/jkcoxson/idevice),
+[iCTRL](https://github.com/OpenMinis/iCTRL), iphone-use-app and
+[Skydive](https://github.com/JuanQuenga/skydive-ios), whose work or ideas this builds on. OpenPad
+is not affiliated with any of them, or with Apple.
+
+The original OpenMinis README follows.
+
+---
+
 # OpenMinis
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)

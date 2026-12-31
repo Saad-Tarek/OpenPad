@@ -61,7 +61,7 @@ enum PeerBridgeRules {
     /// [FEAT-261019-10] Settings › Network › Local Discovery is off.
     static let disabled = Failure(
         code: "disabled",
-        message: "Local discovery is turned off in Minis (Settings › Network › Local Discovery, minis://settings/network). Ask the user to turn it on; nothing was browsed, published or connected.",
+        message: "Local discovery is turned off in OpenPad (Settings › Network › Local Discovery, minis://settings/network). Ask the user to turn it on; nothing was browsed, published or connected.",
         exitCode: 3)
 
     /// What still runs while local discovery is off: reading the type list,
@@ -110,7 +110,7 @@ enum PeerBridgeRules {
             let list = declared.isEmpty ? "(none)" : declared.joined(separator: ", ")
             return .failure(Failure(
                 code: "not_declared",
-                message: "iOS only lets Minis use the Bonjour types listed in its Info.plist (NSBonjourServices), and \(t) is not one of them. Declared types: \(list). Run `minis-bonjour types` to see them.",
+                message: "iOS only lets OpenPad use the Bonjour types listed in its Info.plist (NSBonjourServices), and \(t) is not one of them. Declared types: \(list). Run `minis-bonjour types` to see them.",
                 exitCode: 4))
         }
         if tcpOnly && !t.hasSuffix("._tcp") {
@@ -511,12 +511,12 @@ final class PeerBridge {
         if case .dns(let code) = error {
             if code == dnsPolicyDenied {
                 return .init(code: "authorization_denied",
-                             message: "Local network access is off for Minis, or the permission prompt has not been answered yet. If iOS just asked, allow it and run the command again; otherwise turn it on in Settings > Privacy & Security > Local Network > Minis.",
+                             message: "Local network access is off for OpenPad, or the permission prompt has not been answered yet. If iOS just asked, allow it and run the command again; otherwise turn it on in Settings > Privacy & Security > Local Network > OpenPad.",
                              exitCode: 3)
             }
             if code == dnsNoAuth {
                 return .init(code: "not_declared",
-                             message: "iOS refused to \(action): the service type is not in Minis's NSBonjourServices list.",
+                             message: "iOS refused to \(action): the service type is not in OpenPad's NSBonjourServices list.",
                              exitCode: 4)
             }
         }
@@ -563,7 +563,7 @@ final class PeerBridge {
     private func roomForItem() -> PeerBridgeRules.Failure? {
         let live = adverts.values.filter { $0.state != .stopped }.count + forwards.values.filter { $0.state != .stopped }.count
         guard live >= Self.maxItems else { return nil }
-        return .init(code: "not_available", message: "Minis already has \(live) Bonjour advertisements and forwards open. Stop some with `minis-bonjour stop <id>` first.", exitCode: 4)
+        return .init(code: "not_available", message: "OpenPad already has \(live) Bonjour advertisements and forwards open. Stop some with `minis-bonjour stop <id>` first.", exitCode: 4)
     }
 
     // MARK: Browse

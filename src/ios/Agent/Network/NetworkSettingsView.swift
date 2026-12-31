@@ -162,7 +162,7 @@ struct NetworkSettingsView: View {
             Section {
                 NetworkFailureNote(event: e)
             } footer: {
-                Text("Turn Tailscale off above to connect directly again, or keep it on and Minis keeps trying.")
+                Text("Turn Tailscale off above to connect directly again, or keep it on and OpenPad keeps trying.")
             }
         }
     }
@@ -278,7 +278,7 @@ struct NetworkSettingsView: View {
         } header: {
             Text("Tailscale")
         } footer: {
-            Text("Runs inside Minis, without a VPN profile: only Minis's own connections can reach your tailnet, and only while Minis is running. “Use Subnet Routes” lets addresses that other devices share (such as a home network) go through Tailscale.")
+            Text("Runs inside OpenPad, without a VPN profile: only OpenPad's own connections can reach your tailnet, and only while OpenPad is running. “Use Subnet Routes” lets addresses that other devices share (such as a home network) go through Tailscale.")
         }
     }
 

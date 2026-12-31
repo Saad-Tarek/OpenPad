@@ -293,8 +293,38 @@ static bool ffmpeg_abort_requested(int sig) {
     return true;
 }
 
+/// ffmpeg runs in the app, outside the Linux layer, so the owner's block list for the shell
+/// (deps/ish fs/netblock.h) does not see it. It may read from the web, never send to it:
+/// a web address is accepted only as an input (right after -i), and the options that turn a
+/// read into a send are refused.
+static const char *ffmpeg_web_send(int argc, char **argv) {
+    static const char *const sends[] = {"-post_data", "-method", "-headers", "-chunked_post", "-send_expect_100",
+                                        "-multiple_requests", "-http_proxy", "-cookies", "-content_type", NULL};
+    for (int i = 1; i < argc; i++) {
+        for (int s = 0; sends[s] != NULL; s++)
+            if (strcmp(argv[i], sends[s]) == 0) return argv[i];
+        bool web = false;
+        for (const char *c = argv[i]; *c != '\0' && !web; c++)
+            web = strncasecmp(c, "http://", 7) == 0 || strncasecmp(c, "https://", 8) == 0 ||
+                  strncasecmp(c, "tcp://", 6) == 0 || strncasecmp(c, "tls://", 6) == 0;
+        if (web && strcmp(argv[i - 1], "-i") != 0) return argv[i];
+    }
+    return NULL;
+}
+
 static int ffmpeg_handler(int argc, char **argv,
                           int stdin_fd, int stdout_fd, int stderr_fd) {
+    const char *send = ffmpeg_web_send(argc, argv);
+    if (send != NULL) {
+        const char *msg = "ffmpeg: not run. Here ffmpeg may read from a web address (-i) but may not send to one, "
+                          "and this was refused: ";
+        if (stderr_fd >= 0) {
+            (void) write(stderr_fd, msg, strlen(msg));
+            (void) write(stderr_fd, send, strlen(send));
+            (void) write(stderr_fd, "\nSending to a website is done only in the browser_use tool, where the owner is asked.\n", 86);
+        }
+        return 1;
+    }
     // [T-ish-offload-signal-forward] Refuse immediately if a previous transcode
     // was abandoned. Its orphaned thread still owns ffmpeg's non-thread-safe
     // globals, so running now would corrupt the heap — and blocking on the mutex

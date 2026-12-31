@@ -25,6 +25,60 @@ enum BrowserAction: String, CaseIterable {
     case setCookies = "set_cookies"
     case scrollAndCollect = "scroll_and_collect"
     case waitForDomStable = "wait_for_dom_stable"
+    case attachFile = "attach_file"
+}
+
+// MARK: - Browser Lock
+
+/// What the app itself read from the page about a button, right before a click.
+struct BrowserLockTarget: Equatable {
+    enum Kind: Equatable { case button, cookies, attach }
+    var kind = Kind.button
+    var host = ""
+    /// Where the form sends its answers: often another site than the page's.
+    var actionHost = ""
+    /// Every name the button goes by: its words, value, aria-label, title, image text.
+    var labels: [String] = []
+    /// A tick box or one of a group of choices, in a form whose own send button asks.
+    var choice = false
+    /// A submit button inside a form.
+    var submits = false
+    var posts = false
+    /// Visible fields the form has, filled or not.
+    var fillable = 0
+    /// The form holds a password, e-mail, phone, file or long text field: not a search box.
+    var sensitive = false
+    /// The filled-in fields, as the page shows them. Passwords are already dots.
+    var fields: [(label: String, value: String)] = []
+    var more = 0
+    /// Changes when the button, the form's address or any value changes.
+    var digest = ""
+
+    static func == (a: BrowserLockTarget, b: BrowserLockTarget) -> Bool { a.kind == b.kind && a.digest == b.digest }
+
+    init(cookiesFor host: String) { (kind, self.host, digest) = (.cookies, host, "cookies|" + host) }
+
+    /// Giving a file to a page: the page can read all of it at once, before any button is pressed.
+    init(attaching name: String, bytes: Int, to host: String, field: String) {
+        (kind, self.host, labels) = (.attach, host, [name])
+        fields = [("Size", ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file))]
+        digest = ["attach", host, field, name, String(bytes)].joined(separator: "|")
+    }
+
+    init?(json: [String: Any]) {
+        guard let digest = json["digest"] as? String, !digest.isEmpty else { return nil }
+        self.digest = digest
+        host = json["host"] as? String ?? ""
+        actionHost = json["actionHost"] as? String ?? ""
+        labels = json["labels"] as? [String] ?? []
+        choice = json["choice"] as? Bool ?? false
+        submits = json["submits"] as? Bool ?? false
+        posts = json["posts"] as? Bool ?? false
+        fillable = json["fillable"] as? Int ?? 0
+        sensitive = json["sensitive"] as? Bool ?? false
+        more = json["more"] as? Int ?? 0
+        fields = (json["fields"] as? [[String: Any]] ?? []).map { ($0["l"] as? String ?? "", $0["v"] as? String ?? "") }
+    }
 }
 
 // MARK: - Browser Action Input
@@ -41,7 +95,7 @@ struct BrowserActionInput {
     let script: String?
     let userAgent: UserAgentProfile?
     let maxDepth: Int?
-    let tabId: Int?
+    var tabId: Int?
     var scrollCount: Int? = nil
     var itemSelector: String? = nil
     var keywords: [String]? = nil
@@ -66,6 +120,14 @@ struct BrowserActionInput {
     /// `set_user_agent` with a value `userAgent` could not be parsed from can
     /// name that value in its error instead of silently picking a profile.
     var userAgentRaw: String? = nil
+    /// click: the AI's own word that this sends, buys, changes or deletes. It can only add a question for the owner.
+    var isFinal: Bool? = nil
+    /// The check the owner approved (BrowserPolicy.Target.digest). Set by the app after a card, never read from the AI's input.
+    var approvedDigest: String? = nil
+    /// attach_file: the file in the chat's own folders, as the AI names it.
+    var path: String? = nil
+    /// attach_file: the file itself. Read by the app in the owner's chat, never taken from the AI's input.
+    var file: (name: String, data: Data)? = nil
 
     enum ScrollDirection: String {
         case up, down
@@ -111,7 +173,9 @@ struct BrowserActionInput {
             viewportReset: dict["reset"] as? Bool,
             fullPage: dict["full_page"] as? Bool,
             cookies: Self.parseCookies(dict["cookies"]),
-            userAgentRaw: dict["user_agent"] as? String
+            userAgentRaw: dict["user_agent"] as? String,
+            isFinal: (dict["is_final"] as? Bool) ?? ((dict["is_final"] as? String)?.lowercased() == "true"),
+            path: dict["path"] as? String
         )
     }
 
@@ -239,6 +303,8 @@ struct BrowserActionResult {
     /// wrong one, sometimes surfacing as empty get_text results.
     /// [T-ios-browser-result-tab-id]
     var tabId: Int?
+    /// Set when nothing was done because the owner must approve this button first.
+    var pendingApproval: BrowserLockTarget? = nil
 
     init(text: String, success: Bool = true, base64Image: String? = nil, imageFilePath: String? = nil,
          fetchedFileData: Data? = nil, fetchedFileName: String? = nil, pageURL: String? = nil,

@@ -213,11 +213,11 @@ enum HandoffExporter {
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
         f.dateFormat = "yyyy-MM-dd HHmm"
-        let first = items.first { $0.knownKind == .session }?.title ?? items.first?.title ?? "Minis"
+        let first = items.first { $0.knownKind == .session }?.title ?? items.first?.title ?? "OpenPad"
         let safe = first.unicodeScalars.map { CharacterSet(charactersIn: "/\\:*?\"<>|\n\r\t").contains($0) ? "_" : String($0) }
             .joined().prefix(40).trimmingCharacters(in: .whitespaces)
         let more = items.count > 1 ? " +\(items.count - 1)" : ""
-        return "Minis Handoff - \(safe.isEmpty ? "Minis" : safe)\(more) - \(f.string(from: date)).\(BackupFormat.fileExtension)"
+        return "OpenPad Handoff - \(safe.isEmpty ? "OpenPad" : safe)\(more) - \(f.string(from: date)).\(BackupFormat.fileExtension)"
     }
 
     // MARK: Items

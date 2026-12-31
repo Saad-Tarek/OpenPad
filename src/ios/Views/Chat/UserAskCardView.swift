@@ -975,7 +975,7 @@ private struct UserAskResolvedCard: View {
     private static func shortStatus(_ s: UserAskResultStatus) -> String {
         switch s {
         case .answered, .other: return AppLocalized("Answered")
-        case .delegated: return AppLocalized("Left to Minis")
+        case .delegated: return AppLocalized("Left to OpenPad")
         case .approved: return AppLocalized("Allowed once")
         case .denied: return AppLocalized("Cancelled")
         case .timeout: return AppLocalized("Timed out")
@@ -1308,7 +1308,7 @@ enum UserAskSummary {
         let given = answer.filter { !$0.isEmpty }.joined(separator: ", ")
         switch status {
         case .answered, .other: return (given.isEmpty ? AppLocalized("Answered") : given, false)
-        case .delegated: return (AppLocalized("Left to Minis"), false)
+        case .delegated: return (AppLocalized("Left to OpenPad"), false)
         case .approved: return (AppLocalized("Allow"), false)
         case .denied: return (AppLocalized("Cancel"), true)
         case .timeout: return (AppLocalized("Timed out"), true)

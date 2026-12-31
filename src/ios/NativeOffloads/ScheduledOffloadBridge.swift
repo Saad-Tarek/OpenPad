@@ -248,7 +248,7 @@ private let logger = AppLogger(category: "ScheduledOffload")
             return ["created": registry.jobDict(job),
                     "delivery": delivery,
                     "deliveryTarget": ScheduledTargetDelivery.summary(destination, defaulted: targetDefaulted),
-                    "note": "The task is saved: if Minis is killed it is restored at the next launch, and a run missed meanwhile runs once then (a calendar time missed by more than 30 minutes is skipped). Nothing runs while the app is not running; a reminder notification is registered as insurance. For guaranteed execution at an exact time with the app closed, use an Apple Shortcuts automation."] as NSDictionary
+                    "note": "The task is saved: if OpenPad is killed it is restored at the next launch, and a run missed meanwhile runs once then (a calendar time missed by more than 30 minutes is skipped). Nothing runs while the app is not running; a reminder notification is registered as insurance. For guaranteed execution at an exact time with the app closed, use an Apple Shortcuts automation."] as NSDictionary
         }
     }
 

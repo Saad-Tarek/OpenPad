@@ -485,6 +485,7 @@ extension BrowserAction {
         case .setCookies: return "Setting cookies"
         case .scrollAndCollect: return "Scrolling and collecting"
         case .waitForDomStable: return "Waiting for the page"
+        case .attachFile: return "Attaching a file"
         }
     }
 
@@ -504,6 +505,7 @@ extension BrowserAction {
         case .getCookies, .setCookies: return "key"
         case .setUserAgent, .setViewport: return "rectangle.and.pencil.and.ellipsis"
         case .waitForDomStable: return "hourglass"
+        case .attachFile: return "paperclip"
         case .getText, .getPageInfo, .getReadable, .getBackbone: return "doc.text.magnifyingglass"
         }
     }
@@ -583,7 +585,7 @@ struct BrowserAgentActivityCard: View {
                             .lineLimit(1)
                             .truncationMode(.middle)
                     } else {
-                        Text("Minis is browsing")
+                        Text("OpenPad is browsing")
                             .font(.system(size: 15, weight: .semibold))
                     }
                 }
@@ -678,7 +680,7 @@ struct BrowserTakeoverControl: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("You're in control"))
-            .accessibilityValue(Text("Minis is paused"))
+            .accessibilityValue(Text("OpenPad is paused"))
 
             Button(action: onHandBack) {
                 Image(systemName: "arrow.uturn.backward")

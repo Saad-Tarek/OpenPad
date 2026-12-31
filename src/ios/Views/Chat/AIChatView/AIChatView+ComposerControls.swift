@@ -370,7 +370,7 @@ extension AIChatView {
                     },
                     // [T-ios-context-usage-hint] Same request the text composer
                     // gets; the voice panel renders it in its status line.
-                    contextUsageHint: vm.contextUsageHint,
+                    contextUsageHint: vm.contextUsageHint?.ifRunningLow,
                     // [FIX-261025-25] Caps the panel to the visible area.
                     room: composerRoom,
                     // [FIX-261025-25] Shared with swipe-to-send.
@@ -428,7 +428,7 @@ extension AIChatView {
             // `%@` form ("Message %@ (@ to mention files)") as the lookup
             // key in Localizable.xcstrings, so translators get one
             // parameterized entry per locale instead of one per soul name.
-            placeholder: AppLocalized("Message \(soulName) (@ to mention files)"),
+            placeholder: AppLocalized("Ask me anything…"),
             // [T-ios-composer-placeholder-rotation] Feature hints cycled
             // while the composer sits empty. Same parameterized-`%@` rule as
             // the default above: the soul name is interpolated INTO the
@@ -442,7 +442,7 @@ extension AIChatView {
                 // Unlike the hints above, this one points at a Setting rather
                 // than an in-composer gesture, and so takes no soul name — the
                 // Return Key preference (Settings -> Appearance) is global.
-                AppLocalized("Minis can make the Return key send or insert a newline"),
+                AppLocalized("Settings can make the Return key send or start a new line"),
             ],
             // [T-ios-composer-placeholder-rotation] Rotate on the very first
             // focus too, but only when there is already a conversation to
@@ -452,7 +452,7 @@ extension AIChatView {
             placeholderRotatesOnFirstFocus: !vm.messages.isEmpty,
             // [T-ios-context-usage-hint] One request per finished turn; the
             // Coordinator debounces and shows it for a few seconds.
-            contextUsageHint: vm.contextUsageHint,
+            contextUsageHint: vm.contextUsageHint?.ifRunningLow,
             // [T-ios-crash-objectdestroy-composer-uaf] Every stored closure
             // below captures ONLY a class reference (`vm`, `composerActions`),
             // never this view. Passing `handleReturnKey` & co. (instance

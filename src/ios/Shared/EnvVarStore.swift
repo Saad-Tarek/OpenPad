@@ -567,7 +567,7 @@ final class EnvVarStore: ObservableObject {
                 return String(format: AppLocalized("The text is too long to save (%lld KB). The limit is 32 KB."),
                               Int64((bytes + 1023) / 1024))
             case .storageFailed:
-                return AppLocalized("Minis could not save the variable to the Keychain. Try again after unlocking your device.")
+                return AppLocalized("OpenPad could not save the variable to the Keychain. Try again after unlocking your device.")
             }
         }
     }
@@ -596,7 +596,7 @@ final class EnvVarStore: ObservableObject {
             logger.info("[ShortcutEnvVar] updated \(key) (\(bytes) bytes)")
             return (key, false)
         }
-        let entry = EnvVarEntry(key: key, note: AppLocalized("Saved by the Shortcuts action “Save Environment Variable to Minis”."))
+        let entry = EnvVarEntry(key: key, note: AppLocalized("Saved by the Shortcuts action “Save Environment Variable to OpenPad”."))
         entries.append(entry)
         saveEntries()
         markEntryDirty(entryId: entry.id, operation: "upsert")
@@ -732,7 +732,7 @@ final class EnvVarStore: ObservableObject {
             switch row.status {
             case .invalidKey: results.append(.init(key: row.key, outcome: .failed(AppLocalized("Invalid name")))); continue
             case .invalidValue: results.append(.init(key: row.key, outcome: .failed(AppLocalized("Invalid value")))); continue
-            case .sanitized: results.append(.init(key: row.key, outcome: .failed(AppLocalized("Minis does not support multi-line values")))); continue
+            case .sanitized: results.append(.init(key: row.key, outcome: .failed(AppLocalized("OpenPad does not support multi-line values")))); continue
             case .empty: results.append(.init(key: row.key, outcome: .failed(AppLocalized("Empty value")))); continue
             case .duplicateInFile: results.append(.init(key: row.key, outcome: .skipped)); continue
             case .new, .conflict, .identical: break

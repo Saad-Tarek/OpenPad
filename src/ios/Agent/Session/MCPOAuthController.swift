@@ -96,7 +96,7 @@ final class MCPOAuthController: NSObject, ObservableObject {
             case .denied: return AppLocalized("Access was not granted. You can try connecting again.")
             case .exchangeFailed(let m): return m
             case .timedOut: return AppLocalized("Sign-in timed out. You can try again.")
-            case .noWindow: return AppLocalized("Could not open the sign-in page. Bring Minis to the front and try again.")
+            case .noWindow: return AppLocalized("Could not open the sign-in page. Bring OpenPad to the front and try again.")
             case .clientRejected: return AppLocalized("The service did not accept this Client ID.")
             case .grantRejected: return AppLocalized("The service did not accept the sign-in. Please sign in again.")
             }

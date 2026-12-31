@@ -438,7 +438,7 @@ struct PlistProbeDiagnosticsSection: View {
             Text("For crash testing on iOS 16. The longest environment (env) and transaction (txn) chains seen at each place in this run, with the key types at their heads.")
         }
         .onAppear { load() }
-        .alert("Minis May Crash", isPresented: Binding(get: { pendingN != nil }, set: { if !$0 { pendingN = nil } })) {
+        .alert("OpenPad May Crash", isPresented: Binding(get: { pendingN != nil }, set: { if !$0 { pendingN = nil } })) {
             Button("Run", role: .destructive) {
                 guard let n = pendingN else { return }
                 pendingN = nil
@@ -447,7 +447,7 @@ struct PlistProbeDiagnosticsSection: View {
             }
             Button("Cancel", role: .cancel) { pendingN = nil }
         } message: {
-            Text("This builds one PropertyList chain on the main thread and releases it. On iOS 16 a long chain is expected to crash Minis.")
+            Text("This builds one PropertyList chain on the main thread and releases it. On iOS 16 a long chain is expected to crash OpenPad.")
         }
     }
 

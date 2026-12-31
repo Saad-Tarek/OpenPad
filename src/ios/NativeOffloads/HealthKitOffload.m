@@ -82,7 +82,7 @@ static NSString *const HELP_TEXT =
      "                a correlation; isolated systolic/diastolic writes via `log`\n"
      "                save successfully but never appear in the Blood Pressure card.\n"
      "  delete        Delete samples written by this app (by UUID or date range)\n"
-     "  audit-category-samples  READ ONLY. List category samples Minis wrote (last\n"
+     "  audit-category-samples  READ ONLY. List category samples OpenPad wrote (last\n"
      "                --days, default 180; --type <name> for one type) that may hold\n"
      "                an old list-position value instead of the HealthKit value\n"
      "                (builds before FIX-261030-13). Marks suspects with a reason;\n"
@@ -152,7 +152,7 @@ static NSString *const HELP_TEXT =
      "\n"
      "PERMISSIONS:\n"
      "  Each type needs its own permission: iPhone Settings > Health > Data Access &\n"
-     "  Devices > Minis (or Health app > profile > Apps > Minis), turn the type on.\n"
+     "  Devices > OpenPad (or Health app > profile > Apps > OpenPad), turn the type on.\n"
      "  Writes without permission fail with authorization_denied. Reads without it\n"
      "  return no samples rather than an error (HealthKit hides read permission).\n"
      "  \"Protected health data is inaccessible\" (HKError code 6) means the Health\n"
@@ -483,7 +483,7 @@ static NoffHKAuthResult requestHealthKitAccessResult(NSSet<HKObjectType *> *read
     if (!granted && outError) {
         NSString *reason = authError.localizedDescription ?: @"HealthKit access not granted";
         *outError = [NSString stringWithFormat:
-            @"%@. To grant access, open Settings > Health > Data Access & Devices > Minis "
+            @"%@. To grant access, open Settings > Health > Data Access & Devices > OpenPad "
              "and enable the required categories.", reason];
     }
     return granted ? NoffHKAuthGranted : NoffHKAuthDenied;
@@ -2918,7 +2918,7 @@ static NSDictionary *hk_category_audit_verdict(NSString *catId, NSString *typeLa
     }
     r[@"suggestion"] = [NSString stringWithFormat:
         @"If you logged '%@': in the Health app open Browse, find %@, tap Show All Data, check this entry, "
-        @"delete it there and log it again with the current Minis.", legacy, typeLabel];
+        @"delete it there and log it again with the current OpenPad.", legacy, typeLabel];
     return r;
 }
 // The human-readable report of `audit-category-samples` (its default output;
@@ -2926,7 +2926,7 @@ static NSDictionary *hk_category_audit_verdict(NSString *catId, NSString *typeLa
 static NSString *hk_category_audit_render_text(NSDictionary *data) {
     NSDictionary *sum = data[@"summary"];
     NSMutableString *t = [NSMutableString string];
-    [t appendFormat:@"apple-healthkit audit-category-samples - last %@ days, category samples written by Minis (read only)\n",
+    [t appendFormat:@"apple-healthkit audit-category-samples - last %@ days, category samples written by OpenPad (read only)\n",
      data[@"days"]];
     [t appendFormat:@"Checked %lu types: %@ samples - %@ suspect, %@ consistent, %@ cannot verify\n",
      (unsigned long)[data[@"types_checked"] count], sum[@"total"], sum[@"suspect"], sum[@"consistent"], sum[@"cannot_verify"]];
@@ -2951,7 +2951,7 @@ static NSString *hk_category_audit_render_text(NSDictionary *data) {
     if ([sum[@"suspect"] integerValue] > 0) {
         [t appendString:@"\nTo check or fix a suspect: Health app > Browse > the type > Show All Data. "
                         @"Compare the entry with what you logged; if it is wrong, delete it there and log it again "
-                        @"with the current Minis.\n"];
+                        @"with the current OpenPad.\n"];
     }
     [t appendString:@"Nothing was changed: this command only reads.\n"];
     return t;
@@ -3066,7 +3066,7 @@ static int cmd_log_blood_pressure(int argc, char **argv, int stdout_fd, BOOL com
         NSString *msg = saveErr.localizedDescription ?: @"Failed to save blood-pressure correlation";
         if (authDenied) {
             msg = [NSString stringWithFormat:
-                @"%@. Open Settings > Health > Data Access & Devices > Minis "
+                @"%@. Open Settings > Health > Data Access & Devices > OpenPad "
                  "and enable write access for 'Blood Pressure', then retry.", msg];
         }
         noff_emit_json(stdout_fd, noff_json_error(TOOL_NAME, @"log-blood-pressure",
@@ -3427,7 +3427,7 @@ static int cmd_log(int argc, char **argv, int stdout_fd, int stderr_fd, BOOL com
             NSString *msg = saveErr.localizedDescription ?: @"Failed to save sample";
             if (authDenied) {
                 msg = [NSString stringWithFormat:
-                    @"%@. Open Settings > Health > Data Access & Devices > Minis "
+                    @"%@. Open Settings > Health > Data Access & Devices > OpenPad "
                      "and enable write access for '%@', then retry.", msg, typeName];
             }
             noff_emit_json(stdout_fd, noff_json_error(TOOL_NAME, @"log",
@@ -3512,7 +3512,7 @@ static int cmd_log(int argc, char **argv, int stdout_fd, int stderr_fd, BOOL com
             NSString *msg = saveErr.localizedDescription ?: @"Failed to save category sample";
             if (authDenied) {
                 msg = [NSString stringWithFormat:
-                    @"%@. Open Settings > Health > Data Access & Devices > Minis "
+                    @"%@. Open Settings > Health > Data Access & Devices > OpenPad "
                      "and enable write access for '%@', then retry.", msg, typeName];
             }
             noff_emit_json(stdout_fd, noff_json_error(TOOL_NAME, @"log",
@@ -3708,7 +3708,7 @@ static int cmd_delete(int argc, char **argv, int stdout_fd, int stderr_fd, BOOL 
         NSString *msg = deleteErr.localizedDescription ?: @"Failed to delete samples";
         if (authDenied) {
             msg = [NSString stringWithFormat:
-                @"%@. Open Settings > Health > Data Access & Devices > Minis "
+                @"%@. Open Settings > Health > Data Access & Devices > OpenPad "
                  "and enable write access for '%@', then retry.", msg, typeName];
         }
         noff_emit_json(stdout_fd, noff_json_error(TOOL_NAME, @"delete",
@@ -4753,7 +4753,7 @@ static int cmd_audit_category_samples(int argc, char **argv, int stdout_fd, BOOL
                       @"cannot_verify": @(unverifiable)},
         @"read_only": @YES,
         @"how_to_check": @"Health app > Browse > the type > Show All Data: compare each suspect with what you logged; "
-                         @"delete a wrong one there and log it again with the current Minis.",
+                         @"delete a wrong one there and log it again with the current OpenPad.",
     };
     if (compact || quiet || json) {
         noff_emit_json(stdout_fd, noff_json_envelope(TOOL_NAME, @"audit-category-samples", data), compact, quiet);

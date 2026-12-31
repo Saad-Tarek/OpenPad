@@ -353,6 +353,11 @@ struct ContextUsageHint: Equatable {
     }
 }
 
+extension ContextUsageHint {
+    /// The figures only matter once the chat is filling up or credit runs low.
+    var ifRunningLow: ContextUsageHint? { tier == .normal && quotaTier == .normal ? nil : self }
+}
+
 extension ContextUsage.Tier {
     /// Ordering for "crossed upward" comparisons: normal < warning < critical.
     var rank: Int {

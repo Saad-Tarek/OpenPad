@@ -1,0 +1,122 @@
+diff --git a/ffi/Cargo.toml b/ffi/Cargo.toml
+index 93d2ca8..98f024f 100644
+--- a/ffi/Cargo.toml
++++ b/ffi/Cargo.toml
+@@ -33,7 +33,7 @@ afc = ["idevice/afc"]
+ amfi = ["idevice/amfi"]
+ bt_packet_logger = ["idevice/bt_packet_logger"]
+ companion_proxy = ["idevice/companion_proxy"]
+-core_device = ["idevice/core_device", "dep:futures", "dep:uuid", "rsd"]
++core_device = ["idevice/core_device", "idevice/display_stream", "dep:futures", "dep:uuid", "rsd"]
+ core_device_proxy = ["idevice/core_device_proxy", "idevice/tunnel_tcp_stack"]
+ crashreportcopymobile = ["idevice/crashreportcopymobile", "afc"]
+ cryptexd = ["idevice/cryptexd", "rsd", "tss"]
+diff --git a/ffi/src/core_device/mod.rs b/ffi/src/core_device/mod.rs
+index 7bb5ea9..131539d 100644
+--- a/ffi/src/core_device/mod.rs
++++ b/ffi/src/core_device/mod.rs
+@@ -5,3 +5,5 @@ pub mod configuration_service;
+ pub mod diagnosticsservice;
+ pub mod file_service;
+ pub mod icon_service;
++#[cfg(all(feature = "core_device_proxy", feature = "rsd"))]
++pub mod probe;
+diff --git a/ffi/src/pairing_host.rs b/ffi/src/pairing_host.rs
+index e5e56b5..ae61e60 100644
+--- a/ffi/src/pairing_host.rs
++++ b/ffi/src/pairing_host.rs
+@@ -189,6 +189,44 @@ pub unsafe extern "C" fn pairable_host_accept_fd(
+     ctx: *mut c_void,
+     out_peer_device: *mut *mut RpPairingPeerDeviceC,
+     out_pairing_file: *mut *mut RpPairingFileHandle,
++) -> *mut IdeviceFfiError {
++    unsafe { accept_fd(handle, fd, None, pin_cb, ctx, out_peer_device, out_pairing_file) }
++}
++
++/// Same as `pairable_host_accept_fd`, but with a setup code the caller chose and
++/// already showed to the user. `code` must be six ASCII digits.
++///
++/// # Safety
++/// Same requirements as `pairable_host_accept_fd`; `code` must be a valid
++/// null-terminated C string.
++#[cfg(unix)]
++#[unsafe(no_mangle)]
++pub unsafe extern "C" fn pairable_host_accept_fd_with_code(
++    handle: *mut PairableHostHandle,
++    fd: i32,
++    code: *const c_char,
++    out_peer_device: *mut *mut RpPairingPeerDeviceC,
++    out_pairing_file: *mut *mut RpPairingFileHandle,
++) -> *mut IdeviceFfiError {
++    if code.is_null() {
++        return ffi_err!(IdeviceError::FfiInvalidArg);
++    }
++    let code = match unsafe { CStr::from_ptr(code) }.to_str() {
++        Ok(c) if c.len() == 6 && c.bytes().all(|b| b.is_ascii_digit()) => c.to_string(),
++        _ => return ffi_err!(IdeviceError::FfiInvalidArg),
++    };
++    unsafe { accept_fd(handle, fd, Some(code), None, null_mut(), out_peer_device, out_pairing_file) }
++}
++
++#[cfg(unix)]
++unsafe fn accept_fd(
++    handle: *mut PairableHostHandle,
++    fd: i32,
++    code: Option<String>,
++    pin_cb: PairableHostPinCb,
++    ctx: *mut c_void,
++    out_peer_device: *mut *mut RpPairingPeerDeviceC,
++    out_pairing_file: *mut *mut RpPairingFileHandle,
+ ) -> *mut IdeviceFfiError {
+     if handle.is_null() || out_pairing_file.is_null() || fd < 0 {
+         return ffi_err!(IdeviceError::FfiInvalidArg);
+@@ -212,6 +250,9 @@ pub unsafe extern "C" fn pairable_host_accept_fd(
+ 
+         let socket = RpPairingSocket::new_device(stream);
+         let mut host = PairableHost::new(socket, host_info);
++        if let Some(code) = code {
++            host = host.with_code(code);
++        }
+         let peer_device = host
+             .accept(&mut pairing_file, move |pin| async move {
+                 if let (Some(cb), Ok(pin)) = (pin_cb, CString::new(pin)) {
+diff --git a/idevice/src/remote_pairing/responder.rs b/idevice/src/remote_pairing/responder.rs
+index 891cfdb..f161d81 100644
+--- a/idevice/src/remote_pairing/responder.rs
++++ b/idevice/src/remote_pairing/responder.rs
+@@ -137,6 +137,9 @@ pub struct PairableHost<R: super::RpPairingSocketProvider> {
+     /// The SRP session key established during pairing.
+     encryption_key: Vec<u8>,
+     paired_peer_device: Option<PeerDevice>,
++    /// A setup code chosen before the device connects, so it can be shown to the
++    /// user before they leave for the device's Settings.
++    pending_code: Option<String>,
+ }
+ 
+ impl<R: super::RpPairingSocketProvider> PairableHost<R> {
+@@ -147,9 +150,16 @@ impl<R: super::RpPairingSocketProvider> PairableHost<R> {
+             sequence_number: 0,
+             encryption_key: Vec::new(),
+             paired_peer_device: None,
++            pending_code: None,
+         }
+     }
+ 
++    /// Uses `code` (six digits) as the setup code instead of generating one.
++    pub fn with_code(mut self, code: String) -> Self {
++        self.pending_code = Some(code);
++        self
++    }
++
+     /// The SRP session key established during the most recent successful pairing.
+     pub fn encryption_key(&self) -> &[u8] {
+         &self.encryption_key
+@@ -267,6 +277,8 @@ impl<R: super::RpPairingSocketProvider> PairableHost<R> {
+ 
+         let pin = if self.host_info.allows_pinless_pairing {
+             "000000".to_string()
++        } else if let Some(code) = self.pending_code.take() {
++            code
+         } else {
+             format!("{:06}", rand::rng().random_range(0..1_000_000))
+         };

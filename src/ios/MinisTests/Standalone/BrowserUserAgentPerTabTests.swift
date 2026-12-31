@@ -88,6 +88,7 @@ let liftedFromActions = [
     block(actions, "struct BrowserActionInput {"),
     block(actions, "enum UserAgentProfile: String {"),
     block(actions, "extension UserAgentProfile {"),
+    block(actions, "struct BrowserLockTarget: Equatable {"),
     block(actions, "struct BrowserActionResult {"),
 ].joined(separator: "\n\n")
 

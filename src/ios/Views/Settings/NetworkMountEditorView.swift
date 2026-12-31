@@ -506,7 +506,7 @@ struct NetworkMountEditorView: View {
         case "auth": return AppLocalized("The server rejected the user name or password.")
         case "refused": return AppLocalized("The server refused the connection. Check the address and port.")
         case "connect":
-            return AppLocalized("The server can't be reached. Check the address, that you're on the same network, and that Minis may access the local network (Settings › Privacy & Security › Local Network).")
+            return AppLocalized("The server can't be reached. Check the address, that you're on the same network, and that OpenPad may access the local network (Settings › Privacy & Security › Local Network).")
         case "timeout": return AppLocalized("The server didn't answer in time.")
         case "not-found": return AppLocalized("That folder doesn't exist on the server.")
         // [T-netmount-403-per-path] Logged in, but this folder is off limits.

@@ -892,6 +892,9 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
                 StreamingHangLogger.shared.acquire(reason: "isProcessing=true session=\(sessionId ?? "nil")")
                 #endif
             } else if !isProcessing && oldValue {
+                #if !targetEnvironment(simulator)
+                ScreenControl.shared.runEnded(session: sessionId)
+                #endif
                 // [T-ios-defer-icloud-sync-after-stop] Agent loop finished. Do
                 // NOT flush the deferred iCloud push or replay a pull reload now
                 // — that immediate sync is what overwrote the just-finished

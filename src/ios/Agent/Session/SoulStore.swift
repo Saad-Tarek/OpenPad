@@ -547,7 +547,7 @@ struct SoulMetadata: Equatable {
     var displayEmoji: String { "✨" }
 
     static let `default` = SoulMetadata(
-        name: "Minis",
+        name: "OpenPad",
         // Default emoji is intentionally empty — the UI uses the fixed
         // `displayEmoji` sparkle and serialize() no longer writes the
         // `emoji:` line. Kept on the struct only so the parser can
@@ -910,7 +910,7 @@ enum SoulDiag {
     static func nameForUI(_ site: String, trimmed: Bool = false) -> String {
         let raw = SoulStore.cachedMetadata.name
         let n = trimmed ? raw.trimmingCharacters(in: .whitespacesAndNewlines) : raw
-        let shown = n.isEmpty ? "Minis" : n
+        let shown = n.isEmpty ? "OpenPad" : n
         logOnChange("ui." + site, shown, "\(site): shows \"\(shown)\" (cache \(describe(SoulStore.cachedMetadata)))")
         return shown
     }
@@ -1146,12 +1146,25 @@ enum SoulStore {
     /// style / lang) is seeded.
     static let defaultContent: String = """
     ---
-    name: "Minis"
+    name: "OpenPad"
     style: ""
     lang: "auto"
     ---
 
     """
+
+    /// Installs from before the rename have the old default name on disk.
+    /// Runs once, so a user who picks "Minis" later keeps it.
+    private static func adoptNewDefaultNameOnce(at url: URL) {
+        let key = "soul.adoptedOpenPadName"
+        guard !UserDefaults.standard.bool(forKey: key),
+              let text = try? String(contentsOf: url, encoding: .utf8) else { return }
+        UserDefaults.standard.set(true, forKey: key)
+        let old = ["name: \"OpenPad\"\n", "name: \"iPad Agent\"\n"]
+        guard let line = old.lazy.compactMap({ text.range(of: $0) }).first else { return }
+        try? text.replacingCharacters(in: line, with: "name: \"OpenPad\"\n")
+            .write(to: url, atomically: true, encoding: .utf8)
+    }
 
     /// Create SOUL.md with default content if it does not already exist.
     /// Safe to call on every launch — never overwrites existing content.
@@ -1159,6 +1172,7 @@ enum SoulStore {
         let url = fileURL
         let fm = FileManager.default
         guard !fm.fileExists(atPath: url.path) else {
+            adoptNewDefaultNameOnce(at: url)
             SoulDiag.log("ensureExists: SOUL.md already there, nothing written (\(url.path))")
             return
         }
@@ -1434,7 +1448,7 @@ enum SystemPromptBuilder {
         let name: String = {
             let n = (file?.metadata.name ?? SoulMetadata.default.name)
                 .trimmingCharacters(in: .whitespacesAndNewlines)
-            return n.isEmpty ? "Minis" : n
+            return n.isEmpty ? "OpenPad" : n
         }()
         let style: String = (file?.metadata.style ?? "")
             .trimmingCharacters(in: .whitespacesAndNewlines)

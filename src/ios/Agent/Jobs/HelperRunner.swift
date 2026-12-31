@@ -1177,7 +1177,7 @@ extension AIChatViewModel {
         JobInsuranceNotification.schedule(
             jobId: job.id,
             at: startedAt.addingTimeInterval(TimeInterval(minutes * 60 + 60)),
-            title: AppLocalized("Minis agent"),
+            title: AppLocalized("OpenPad agent"),
             body: String(format: AppLocalized("The agent \"%@\" may have finished or been interrupted. Open to check."), title),
             userInfo: ["sessionId": job.target.parentSessionId ?? "", "childSessionId": childId, "helperJobId": job.id])
 
@@ -1366,7 +1366,7 @@ extension AIChatViewModel {
         JobInsuranceNotification.schedule(
             jobId: job.id,
             at: clock.deadline.addingTimeInterval(Self.helperWrapUpGraceSeconds + 60),
-            title: AppLocalized("Minis agent"),
+            title: AppLocalized("OpenPad agent"),
             body: String(format: AppLocalized("The agent \"%@\" may have finished or been interrupted. Open to check."), job.title),
             userInfo: ["sessionId": job.target.parentSessionId ?? "", "childSessionId": cid, "helperJobId": job.id])
         logger.info("[subagent_task] EXTEND job=\(job.id.prefix(8)) +\(minutes)m total=\(clock.totalMinutes)m ext=\(clock.extensions) revived=\(wasWrappingUp)")

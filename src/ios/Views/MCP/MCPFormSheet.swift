@@ -372,7 +372,7 @@ struct MCPFormSheet: View {
     @ViewBuilder
     private var browserAuthRows: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(AppLocalized("Minis will find this service's sign-in page automatically. No Client ID needed."))
+            Text(AppLocalized("OpenPad will find this service's sign-in page automatically. No Client ID needed."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
             HStack {
@@ -432,7 +432,7 @@ struct MCPFormSheet: View {
                 Button(AppLocalized("Reset"), role: .destructive) { resetBrowserSignIn() }
                 Button(AppLocalized("Cancel"), role: .cancel) {}
             } message: {
-                Text(AppLocalized("You are signed out and Minis forgets its registration with the service. The next sign-in registers again."))
+                Text(AppLocalized("You are signed out and OpenPad forgets its registration with the service. The next sign-in registers again."))
             }
         }
     }
@@ -602,7 +602,7 @@ struct MCPFormSheet: View {
             } header: {
                 Text("Startup timeout (seconds)")
             } footer: {
-                Text("How long to wait for this server's first initialize. Raise it for slow-starting servers (e.g. uvx). Leave blank for the default (60s). Minis setting, not part of the MCP protocol.")
+                Text("How long to wait for this server's first initialize. Raise it for slow-starting servers (e.g. uvx). Leave blank for the default (60s). OpenPad setting, not part of the MCP protocol.")
             }
         }
     }
